@@ -76,6 +76,7 @@ rules:
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN,frontier100-toutiao-lq.fqnovel.com,REJECT
 - DOMAIN,pglstatp-sdk-toutiao.com,REJECT,pre-matching
 - DOMAIN,pglstatp-snssdk-toutiao.com,REJECT,pre-matching
 - DOMAIN,pangolin.snssdk.com,REJECT,pre-matching
