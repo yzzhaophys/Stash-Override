@@ -1,6 +1,8 @@
 # Original Author: your98k
 # Maintainer: yzzhao
 name: AdBlock
+homepage: https://github.com/yzzhaophys/Stash-Override
+openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
 desc: 25 款应用去广告，涉及 59 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
