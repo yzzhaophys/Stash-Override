@@ -9,6 +9,14 @@
 | [去广告合集](Collection/AdBlock.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) |
 | [番茄专项修复](Fix/Fanqie.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Fix/Fanqie.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Fix/Fanqie.stoverride) |
 
+## System 系统复写
+
+| 复写 | Stash | 远程地址 |
+|---|---|---|
+| [停用 IPv6 全局拦截](System/IPv6-Fallback.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) |
+
+仅适用于使用 R-ipv6-all 拒绝 IPv6 的配置。替换该规则集，保留文档示例地址 2001:db8::1/128 作为占位。其他 IPv6 地址按原分流规则处理，仍可能命中其他拒绝规则。不会开启系统 IPv6，也不会强制直连。停用后恢复原策略。独立安装，不含在去广告合集中。
+
 ## 单独安装
 
 | 复写 | Stash | 远程地址 |
