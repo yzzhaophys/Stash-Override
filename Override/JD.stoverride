@@ -1,0 +1,25 @@
+name: 'JD'
+desc: '京东｜广告域名与指定尺寸开屏素材过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.2.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+rules:
+  - 'DOMAIN,addata.jd.com,REJECT,pre-matching'
+  - 'DOMAIN,dsp-x.jd.com,REJECT,pre-matching'
+
+http:
+  mitm:
+    - 'm.360buyimg.com'
+
+  mock:
+    - match: '^https://m\.360buyimg\.com/mobilecms/s1125x2436_jfs(?:/|\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'image/gif'
+      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'

@@ -1,0 +1,39 @@
+name: 'Railway12306'
+desc: '铁路12306｜仅处理已识别的两个广告位。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/12306.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.2'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'ad.12306.cn'
+
+  script:
+    - name: 'rail-ad-slot'
+      match: '^https://ad\.12306\.cn/ad/ser/getAdList(?:/?(?:\?|$))'
+      type: request
+      require-body: true
+      timeout: 5
+      max-size: 524288
+
+script-providers:
+  rail-ad-slot:
+    payload: |-
+      // 仅处理已识别的两个广告位，不访问业务网关。
+      (function () {
+        if ($request.method !== "POST") return $done({});
+        let slot;
+        try { slot = JSON.parse($request.body).placementNo; }
+        catch (_) { return $done({}); }
+        if (slot !== "0007" && slot !== "G0054") return $done({});
+        const item = slot === "0007" ? {billMaterialsId:"1", filePath:"#", creativeType:1} : {};
+        const result = {materialsList:[item]};
+        if (slot === "0007") result.advertParam = {skipTime:1};
+        else result.code = "00";
+        $done({response:{status:200,headers:{"Content-Type":"application/json"},body:JSON.stringify(result)}});
+      })();

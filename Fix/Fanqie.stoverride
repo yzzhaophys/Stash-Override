@@ -1,0 +1,15 @@
+name: 番茄小说与短剧直连
+desc: 直连阅读接口、封面和短剧，拒绝单个 Frontier 域名。置于 IPv6 拒绝规则之前。
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DragonRead.png'
+category: '专项修复'
+date: '2026-12-24'
+version: '1.0.1'
+
+rules:
+  - DOMAIN,api5-normal-lq.fqnovel.com,DIRECT
+  - DOMAIN,api5-normal-sinfonlinea.fqnovel.com,DIRECT
+  - DOMAIN,frontier100-toutiao-lq.fqnovel.com,REJECT
+  - DOMAIN,p3-novel.byteimg.com,DIRECT
+  - DOMAIN,p6-novel.byteimg.com,DIRECT
+  - DOMAIN-REGEX,^p[0-9]+-reading-sign\.fqnovelpic\.com$,DIRECT
+  - DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-video\.fqnovelvod\.com$,DIRECT

@@ -1,0 +1,578 @@
+# Original Author: your98k
+# Maintainer: yzzhao
+name: AdBlock
+desc: 25 款应用去广告，涉及 59 个 HTTPS 解密主机。勿与单份重复启用。
+author: yzzhao
+category: 去广告
+arguments-version: 1
+arguments:
+  amap_filter_search_hints:
+    type: switch
+    title: Amap · 过滤搜索热词
+    default: false
+  bilibili_filter_hot:
+    type: switch
+    title: Bilibili · 过滤搜索热搜
+    default: false
+  damai_filter_mine_banner:
+    type: switch
+    title: Damai · 过滤我的页顶部推广横幅
+    description: 可能隐藏活动入口，保留会员权益和订单。
+    default: false
+  damai_filter_hot:
+    type: switch
+    title: Damai · 过滤搜索热词
+    default: false
+  didi_filter_home_banners:
+    type: switch
+    title: DiDi · 过滤首页横幅
+    description: 移除首页及海外首页横幅，保留导航和订单卡片。
+    default: true
+  didi_filter_benefit_card:
+    type: switch
+    title: DiDi · 过滤个人页福利推广
+    default: true
+    description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  meituan_filter_hot:
+    type: switch
+    title: Meituan · 过滤搜索热词
+    default: false
+  meituan_filter_hints:
+    type: switch
+    title: Meituan · 过滤搜索提示
+    default: false
+  qqmusic_domain_policy:
+    type: select
+    title: QQMusic · 广告域建连前拦截策略
+    description: 仅控制命中广告域名后的拒绝方式。
+    default: REJECT-DROP
+    options:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
+  rednote_filter_hot:
+    type: switch
+    title: RedNote · 过滤热搜榜单
+    default: false
+  rednote_filter_hints:
+    type: switch
+    title: RedNote · 过滤搜索框推荐词
+    default: false
+  rednote_domain_policy:
+    type: select
+    title: RedNote · 广告域建连前拦截策略
+    description: 仅控制命中广告域名后的拒绝方式。
+    default: REJECT-DROP
+    options:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
+rules:
+- DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
+- DOMAIN,m1.ad.10010.com,REJECT,pre-matching
+- DOMAIN,smartad.10010.com,REJECT,pre-matching
+- DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN,ad.zijieapi.com,REJECT,pre-matching
+- DOMAIN,ads3-normal.zijieapi.com,REJECT,pre-matching
+- DOMAIN,ads5-normal.zijieapi.com,REJECT,pre-matching
+- DOMAIN,ad.toutiao.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,pre-matching
+- DOMAIN,ads.toutiao.com,REJECT,pre-matching
+- DOMAIN,lf-ad-ies.bytecdn.cn,REJECT,pre-matching
+- DOMAIN-REGEX,^[a-z0-9-]+-ad-sign\.(byteimg\.com|fqnovelpic\.com)$,REJECT
+- DOMAIN-SUFFIX,ad.pangle.cn,REJECT,pre-matching
+- DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,pre-matching
+- DOMAIN-REGEX,^ads[0-9]+-normal-(hl|lf|lq)\.zijieapi\.com$,REJECT
+- DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-ad\.qznovelvod\.com$,REJECT
+- DOMAIN,addata.jd.com,REJECT,pre-matching
+- DOMAIN,dsp-x.jd.com,REJECT,pre-matching
+- DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
+- DOMAIN,ad-logs.seeyouyima.com,REJECT,pre-matching
+- DOMAIN,iadmusicmat.music.126.net,REJECT,pre-matching
+- DOMAIN,iad.g.163.com,REJECT,pre-matching
+- DOMAIN,iadmat.nosdn.127.net,REJECT,pre-matching
+- DOMAIN,iadmatapk.nosdn.127.net,REJECT,pre-matching
+- DOMAIN,iadmusicmatvideo.music.126.net,REJECT,pre-matching
+- DOMAIN,iad.service.163.org,REJECT,pre-matching
+- DOMAIN,sdk.1rtb.net,REJECT,pre-matching
+- DOMAIN,t-dsp.pinduoduo.com,REJECT,pre-matching
+- DOMAIN,video-dsp.pddpic.com,REJECT,pre-matching
+- DOMAIN,adstats.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,ad.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,adcdn.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,adexpo.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,adclick.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,tmead.y.qq.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,tmeadcomm.y.qq.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,adcdn6.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,tmeadbak.y.qq.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,tmeadquic.y.qq.com,${args.qqmusic_domain_policy},pre-matching
+- DOMAIN,ads-i1.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-i2.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-i3.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,t-ads.rnote.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-img-al.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-img-qc.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-video-al.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-video-qc.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-img-bak.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,ads-vp5.xhscdn.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,t-ads.xiaohongshu.com,${args.rednote_domain_policy},pre-matching
+- DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
+- DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
+- DOMAIN,adstrategy.biz.weibo.com,REJECT,pre-matching
+- DOMAIN,adimg.uve.weibo.com,REJECT,pre-matching
+- DOMAIN,ad.weibo.com,REJECT,pre-matching
+- DOMAIN,adpinpai.video.weibocdn.com,REJECT,pre-matching
+- DOMAIN,click.uve.weibo.com,REJECT,pre-matching
+- DOMAIN,preload-click.uve.weibo.com,REJECT,pre-matching
+- DOMAIN,preload-impression.uve.weibo.com,REJECT,pre-matching
+http:
+  mitm:
+  - amap-aos-info-nogw.amap.com
+  - m5.amap.com
+  - info.amap.com
+  - s3gw.cmbimg.com
+  - app.bilibili.com
+  - app.biliapi.net
+  - app.biliapi.com
+  - api.bilibili.com
+  - api.biliapi.net
+  - api.live.bilibili.com
+  - grpc.bilibili.com
+  - grpc.biliapi.net
+  - ad.mcloud.139.com
+  - app.10086.cn
+  - api.xiaoyuzhoufm.com
+  - m.ctrip.com
+  - ma-adx.ctrip.com
+  - acs.m.taobao.com
+  - common.diditaxi.com.cn
+  - conf.diditaxi.com.cn
+  - res.xiaojukeji.com
+  - aweme.snssdk.com
+  - api5-normal-m.amemv.com
+  - api5-normal-lq.amemv.com
+  - zlink.ugsdk.cn
+  - keapi.fenbi.com
+  - hera-webapp.fenbi.com
+  - acs.m.goofish.com
+  - g-acs.m.goofish.com
+  - m.360buyimg.com
+  - mop.meituan.com
+  - apimobile.meituan.com
+  - interface.music.163.com
+  - ad.12306.cn
+  - edith.xiaohongshu.com
+  - edith.rnote.com
+  - rec.xiaohongshu.com
+  - rec.rnote.com
+  - www.xiaohongshu.com
+  - www.rnote.com
+  - so.xiaohongshu.com
+  - so.rnote.com
+  - heic.alicdn.com
+  - gw.alicdn.com
+  - oss.umetrip.com
+  - home.umetrip.com
+  - umehome.umetrip.com
+  - bootpreload.uve.weibo.com
+  - bootrealtime.uve.weibo.com
+  - sdkapp.uve.weibo.com
+  - wbapp.uve.weibo.com
+  - api.weibo.cn
+  - api.weibo.com
+  - mapi.weibo.cn
+  - mapi.weibo.com
+  - weibointl.api.weibo.cn
+  - weibointl.api.weibo.com
+  - api.zhihu.com
+  - www.zhihu.com
+  mock:
+  - match: "^https://amap-aos-info-nogw\\.amap\\.com/ws/aos/alimama/splash_screen_rt(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://m5\\.amap\\.com/ws/shield/search_poi/tips_adv(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://s3gw\\.cmbimg\\.com/mbappinitads/"
+    status-code: 404
+    base64: ''
+  - match: "^https://api\\.(?:bilibili\\.com|biliapi\\.net)/x/vip/ads/materials(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":-404,"message":"-404","ttl":1,"data":null}'
+  - match: "^https://app\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://api\\.xiaoyuzhoufm\\.com/v\\d+/flash(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://m\\.ctrip\\.com/(?:restapi/soa2/13916/tripAds|(?i:restapi/soa2/13916/json/tripAds))(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://ma-adx\\.ctrip\\.com/(?i:_ma\\.gif)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.(?:wireless\\.home\\.welcome|mec\\.popup\\.get)(?:/[0-9]+(?:\\.[0-9]+)*)?(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://(?:aweme\\.snssdk\\.com|api5-normal-(?:m|lq)\\.amemv\\.com)/api/ad/"
+    status-code: 404
+    base64: ''
+  - match: "^https://zlink\\.ugsdk\\.cn/ad/"
+    status-code: 404
+    base64: ''
+  - match: "^https://keapi\\.fenbi\\.com/app/(?:iphone|ipad)/position_resource/get_(?:tiku_)?banners(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idlecommerce\\.splash\\.ads(?:/[0-9]+(?:\\.[0-9]+)*)?(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://m\\.360buyimg\\.com/mobilecms/s1125x2436_jfs(?:/|\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://interface\\.music\\.163\\.com/(?:api|eapi|weapi|xapi|xeapi)/ad(?:/|\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://www\\.(?:xiaohongshu|rnote)\\.com/api/(?:marketing/box/trigger|sns/v\\d+/ads/resource)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://gw\\.alicdn\\.com/imgextra/i\\d+/[^/?]+_!!\\d+-\\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\\.(?:jpg|png|jpeg)_[^/?]+\\.webp(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://heic\\.alicdn\\.com/imgextra/i\\d+/(?:\\d+/)?[\\w!]+-\\d-(?:octopus|tps)-(?:1080-1920|1125-2436|1242-2208)\\.(?:jpg|png)_\\d+x\\d+q\\d+[^/?]*\\.heic(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://oss\\.umetrip\\.com/fs/advert/polite(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/wbapplua/wbpullad\\.lua(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"cached_ad":{"ads":[],"delete_days":7}}'
+  - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/v[12]/ad/preload(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":200,"background_interval":5,"last_ad_show_interval":1800,"realtime_api_timeout":1000,"realtime_video_stall_time":300,"foreground_req_preload":true,"disable_show_lfid_list":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400},"ads":[]}'
+  - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/(?:v\\d/ad/realtime|(?:v\\d/)?preload/get_ad)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":200,"ads":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400}}'
+  - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/interface/sdk/sdkad\\.php(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"ads":[],"show_push_splash_ad":false,"needlocation":false,"background_delay_display_time":31536000,"lastAdShow_delay_display_time":31536000,"realtime_ad_video_stall_time":0,"realtime_ad_timeout_duration":0}'
+  - match: "^https://m?api\\.weibo\\.(?:cn|com)/\\d/ad/(?:preload|weibointl)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://api\\.zhihu\\.com/(?:ad-style-service/request|distribute/rhea/qa_ad_card/h5/recommendation)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  body-rewrite:
+  - ^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen(?:/?(?:\?|$)) response-jq if (try ((.data.ad | type) == "array") catch false) then .data.ad = [] else . end
+  - ^https://m5\.amap\.com/ws/shield/scene/recommend(?:/?(?:\?|$)) response-jq if (try (${args.amap_filter_search_hints} and (.data.shadingWords | type) == "object") catch false) then .data.shadingWords = {} else . end
+  - ^https://m5\.amap\.com/ws/shield/search_poi/search/sp(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.modules | has("CustomerServiceAdEntrances")) and (.data.regions.listManage | type) == "array" then del(.data.modules.CustomerServiceAdEntrances) | .data.regions.listManage |= map(select(. != "CustomerServiceAdEntrances")) else . end) catch $raw
+  - '^https://info\.amap\.com/ws/shield/search/poi/detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.regions | type) == "object" then .data |= (.modules as $m | (["adStoreBigBannerModule","yellowPageAdRecommendModule"] | map(select(. as $k | $m | has($k)))) as $drop | def refs: if type == "array" then map(select(. as $k | ($drop | index($k)) == null)) else . end; del(.modules.adStoreBigBannerModule,.modules.yellowPageAdRecommendModule) | .regions |= map_values(refs) | if (.meta.half_hidden_modules | type) == "array" then .meta.half_hidden_modules |= refs else . end) else . end) catch $raw'
+  - ^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/splash/(?:brand/list|event/list2|list|show)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "object" then .data |= del(.event_list,.preload,.show) else . end) catch $raw
+  - ^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/feed/index(?:/(?:relate/)?story)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.items | type) == "array" then .data.items |= map(select((try (.is_ad == true or .is_ad == 1 or .is_ad == "1" or .goto == "ad" or ((.card_type // "" | tostring) | startswith("cm_")) or ((.card_goto // "" | tostring) | test("^(ad_|vertical_ad_)"))) catch false) != true) | if (try (.share_bottom_button | type == "array") catch false) then .share_bottom_button |= map(select((try (.type == 20 and (.button_metas | type == "array") and any(.button_metas[]; .text == "助TA必火" or ((.link // "") | test("^https?://cm[.]bilibili[.]com/fly-h5([?#]|$)")))) catch false) != true)) else . end) else . end) catch $raw
+  - ^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/search/square(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.bilibili_filter_hot} then (if (.data | type) == "array" then .data |= map(select((try (.type == "trending") catch false) != true)) else . end) else . end) catch $raw
+  - ^https://api\.(?:bilibili\.com|biliapi\.net)/x/web-interface/wbi/index/top/feed/rcmd(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.item | type) == "array" then .data.item |= map(select((try (.goto == "ad") catch false) != true)) else . end) catch $raw
+  - '^https://api\.live\.bilibili\.com/xlive/app-interface/v2/index/feed(?:/?(?:\?|$)) response-jq def ad: def flag: . == true or . == 1 or . == "1"; (.is_ad | flag) or (.show_ad_icon | flag) or (.ad_transparent_content | if type == "string" then test("[^[:space:]]") elif type == "object" then length > 0 else false end); . as $raw | try (if (.data.card_list | type) == "array" then .data.card_list |= map(select((try (.card_data.small_card_v1 | ad) catch false) != true)) else . end) catch $raw'
+  - '^https://api\.live\.bilibili\.com/xlive/app-interface/v2/room/recList(?:/?(?:\?|$)) response-jq def ad: def flag: . == true or . == 1 or . == "1"; (.is_ad | flag) or (.show_ad_icon | flag) or (.ad_transparent_content | if type == "string" then test("[^[:space:]]") elif type == "object" then length > 0 else false end); . as $raw | try (if (.data.list | type) == "array" then .data.list |= map(select((try ad catch false) != true)) else . end) catch $raw'
+  - ^https://api\.(?:bilibili\.com|biliapi\.net)/pgc/page/(?:bangumi|cinema/tab)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.result.modules | type) == "array" then .result.modules |= map(if (try (.items | type == "array") catch false) then .items |= map(select((try (.is_ad == true or .is_ad == 1 or .goto == "ad") catch false) != true)) else . end) else . end) catch $raw
+  - ^https://ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos(?:/?(?:\?|$)) response-jq . as $raw | try (if (.body | type) == "array" then .body |= [] else . end) catch $raw
+  - ^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="DISCOVERY_BANNER" or .type=="DISCOVERY_COVER_BANNER") catch false) != true)) else . end) catch $raw
+  - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.mec\.aristotle\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_hot} then (if (.data.data.top.keywords | type) == "array" then .data.data.top.keywords |= [] else . end) else . end) catch $raw
+  - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and ((.data.banner | type) == "object" or (.data.banner | type) == "array") then del(.data.banner) else . end) catch $raw
+  - ^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (${args.didi_filter_home_banners} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end
+  - ^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (${args.didi_filter_home_banners} and type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end
+  - ^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (${args.didi_filter_benefit_card} and type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end
+  - ^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.rollingBanner|type)=="array" then .data.rollingBanner=[] else . end) catch $raw
+  - ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw
+  - ^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw
+  - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
+  - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
+  - ^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.meituan_filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.meituan_filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config(?:/?(?:\?|$)) response-jq if (try ((.data.ads_groups | type) == "array") catch false) then .data.ads_groups |= map(if type == "object" and (.ads | type) == "array" then .ads = [] else . end) else . end
+  - ^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
+  - ^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.splash.ads | type) == "array" then .data.splash.ads = [] else . end) catch $raw
+  - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'
+  - '^https://m?api\.weibo\.(?:cn|com)/\d+/(?:statuses/(?:unread_hot_timeline|container_timeline(?:_hot|_topic)?)|flowlist)(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.statuses | type) == "array" then .statuses |= map(select((try (ad) catch false) != true)) else . end | if (.items | type) == "array" then .items |= map(select((try ((.data | ad) or (.status | ad)) catch false) != true)) else . end) catch $raw'
+  - ^https://weibointl\.api\.weibo\.(?:cn|com)/portal\.php\?(?:[^#&]*&)*a=get_coopen_ads(?:&|$) response-jq . as $raw | try (if (.data|type)=="object" and (.data.display_ad|type)=="number" then .data.display_ad=1 else . end) catch $raw
+  - '^https://m?api\.weibo\.(?:cn|com)/\d+/comments/build_comments(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.datas | type) == "array" then .datas |= map(select((try (.data | ad) catch false) != true)) else . end) catch $raw'
+  - '^https://m?api\.weibo\.(?:cn|com)/\d+/statuses/repost_timeline(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.hot_reposts | type) == "array" then .hot_reposts |= map(select((try (ad) catch false) != true)) else . end | if (.reposts | type) == "array" then .reposts |= map(select((try (ad) catch false) != true)) else . end) catch $raw'
+  - ^https://m?api\.weibo\.(?:cn|com)/\d+/statuses/container_detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.pageHeader.data.items | type) == "array" then .pageHeader.data.items |= map(select((try (.category=="card" and (.data.is_ad_card==1 or .data.is_ad_card=="1")) catch false) != true)) else . end) catch $raw
+  - ^https://weibointl\.api\.weibo\.(?:cn|com)/portal\.php\?(?:[^#&]*&)*a=open_app(?:&|$) response-jq . as $raw | try (if (.data.detail_banner_ad | type) == "array" then .data.detail_banner_ad=[] else . end) catch $raw
+  - ^https://api\.zhihu\.com/topstory/recommend(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type == "ad" or .type=="ad_card" or .is_ad==true or ((.common_card.footline.elements // []) | any(.text.panel_text=="广告"))) catch false) != true)) else . end) catch $raw
+  - ^https://api\.zhihu\.com/questions/\d+(?:/answers|/feeds)?(?:/?(?:\?|$)) response-jq . as $raw | try (if type=="object" then del(.ad_info) | if (.data|type)=="object" then del(.data.ad_info) else . end else . end) catch $raw
+  - ^https://api\.zhihu\.com/next-render(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="ad" or .type=="ad_card" or ((.adjson|type)=="object" and .adjson!={})) catch false) != true)) else . end) catch $raw
+  - ^https://www\.zhihu\.com/api/v4/articles/\d+/recommendations?(?:/?(?:\?|$)) response-jq . as $raw | try (if type=="object" then del(.ad_info) else . end) catch $raw
+  - ^https://api\.zhihu\.com/topstory/hot-lists/total(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.ad==true or .ad==1 or ((.ad|type)=="object" and .ad!={})) catch false) != true)) else . end) catch $raw
+  - ^https://api\.zhihu\.com/v2/topstory/hot-lists/everyone-seeing(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.data | type) == "array" then .data.data |= map(select((try (.target.metrics_area.text=="合作推广") catch false) != true)) else . end) catch $raw
+  - ^https://api\.zhihu\.com/next-bff(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.origin_data | (.type=="ad" or .type=="ad_card" or .resource_type=="ad" or .resource_type=="ad_card")) catch false) != true)) else . end) catch $raw
+  script:
+  - name: bilibili-ads
+    match: "^https://(?:grpc|app)\\.(?:bilibili\\.com|biliapi\\.net)/bilibili\\.(?:app\\.(?:view\\.v1\\.View/View|viewunite\\.v1\\.View/(?:View|RelatesFeed|AIRelateAsync)|playerunite\\.v1\\.Player/PlayViewUnite|dynamic\\.v2\\.Dynamic/Dyn(?:All|Video)(?:Personal)?)|polymer\\.app\\.search\\.v1\\.Search/SearchAll|main\\.community\\.reply\\.v1\\.Reply/MainList)(?:\\?|$)"
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 4194304
+    timeout: 5
+  - name: rail-ad-slot
+    match: "^https://ad\\.12306\\.cn/ad/ser/getAdList(?:/?(?:\\?|$))"
+    type: request
+    require-body: true
+    timeout: 5
+    max-size: 524288
+  - name: umetrip-ads
+    match: "^https://(?:home|umehome)\\.umetrip\\.com/gateway/api/umetrip/native(?:/?(?:\\?|$))"
+    type: response
+    require-body: true
+    timeout: 5
+    max-size: 524288
+    binary-mode: true
+script-providers:
+  bilibili-ads:
+    payload: |-
+      // Wire field numbers verified against Biliverse ADBlock v0.7.5.
+      // Preserve unknown wire bytes. Only handle one uncompressed unary response.
+      (function () {
+        function filter() {
+          const src = $response.body;
+          const path = $request.url.split("?")[0].split("/").slice(3).join("/");
+          const headers = $response.headers || {};
+          const header = name => String(headers[Object.keys(headers).find(k => k.toLowerCase() === name)] || "");
+          const type = header("content-type").split(";")[0].trim().toLowerCase();
+          if (!(src instanceof Uint8Array) || src.length > 4194304 ||
+              (header("grpc-status") || "0") !== "0" || ($response.status && Number($response.status) !== 200)) return {};
+          const framed = ["application/grpc","application/grpc+proto"].includes(type);
+          if (!framed && !["application/protobuf","application/x-protobuf","application/vnd.google.protobuf"].includes(type)) return {};
+          if (framed && (src.length < 5 || src[0] !== 0 ||
+              new DataView(src.buffer,src.byteOffset,5).getUint32(1) !== src.length-5)) return {};
+          let budget = 60000;
+          function fields(buf) {
+            let pos = 0;
+            function number(wide) {
+              let n = 0;
+              for (let i=0;i<(wide?10:5);i++) {
+                if (pos>=buf.length) throw Error();
+                const b = buf[pos++];
+                if (i===9 && b>1) throw Error();
+                n += (b&127)*Math.pow(128,i);
+                if (b<128) return n;
+              }
+              throw Error();
+            }
+            const list = [];
+            while (pos<buf.length) {
+              if (--budget<0) throw Error();
+              const start=pos, tag=number(false), key=buf.subarray(start,pos);
+              const id=Math.floor(tag/8), wire=tag%8;
+              if (!id || id>536870911) throw Error();
+              let value;
+              if (wire===0) value=number(true);
+              else if (wire===2) {
+                const size=number(false);
+                value=buf.subarray(pos,pos+size);
+                pos+=size;
+              } else if (wire===1 || wire===5) pos+=wire===1?8:4;
+              else throw Error();
+              if (pos>buf.length) throw Error();
+              list.push({id,wire,key,value,raw:buf.subarray(start,pos)});
+            }
+            return list;
+          }
+          function join(parts) {
+            const out=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));
+            let i=0;
+            for (const p of parts) {out.set(p,i);i+=p.length;}
+            return out;
+          }
+          function lengthBytes(n) {
+            const bytes=[];
+            while (n>=128) {bytes.push((n&127)|128);n>>>=7;}
+            bytes.push(n);
+            return new Uint8Array(bytes);
+          }
+          function edit(buf,rules) {
+            let changed=false;
+            const parts=[];
+            for (const f of fields(buf)) {
+              const fn=rules[f.id];
+              if (!fn || f.wire!==2) {parts.push(f.raw);continue;}
+              const value=fn(f.value);
+              if (value===f.value) {parts.push(f.raw);continue;}
+              changed=true;
+              if (value!==null) parts.push(f.key,lengthBytes(value.length),value);
+            }
+            return changed?join(parts):buf;
+          }
+          const drop=()=>null;
+          const nested=rules=>buf=>edit(buf,rules);
+          const marked=id=>buf=>fields(buf).some(f=>f.id===id && f.wire===2)?null:buf;
+          function enumIs(buf,id,n) {
+            const hits=fields(buf).filter(f=>f.id===id);
+            return hits.length===1 && hits[0].wire===0 && hits[0].value===n;
+          }
+          const dynamic=buf=>enumIs(buf,1,15)?null:buf;
+          const fragment=buf=>fields(buf).some(f=>f.id===1 && f.wire===2 && enumIs(f.value,3,1))?null:buf;
+          let rules;
+          switch (path) {
+            case "bilibili.app.view.v1.View/View": rules={10:marked(28),30:drop,31:drop,41:drop,48:drop};break;
+            case "bilibili.app.viewunite.v1.View/View": rules={7:drop};break;
+            case "bilibili.app.viewunite.v1.View/AIRelateAsync": rules={1:drop};break;
+            case "bilibili.app.viewunite.v1.View/RelatesFeed": rules={1:marked(6)};break;
+            case "bilibili.app.playerunite.v1.Player/PlayViewUnite": rules={10:nested({1:fragment})};break;
+            case "bilibili.app.dynamic.v2.Dynamic/DynAll":
+            case "bilibili.app.dynamic.v2.Dynamic/DynVideo": rules={1:nested({1:dynamic})};break;
+            case "bilibili.app.dynamic.v2.Dynamic/DynAllPersonal":
+            case "bilibili.app.dynamic.v2.Dynamic/DynVideoPersonal": rules={1:dynamic};break;
+            case "bilibili.polymer.app.search.v1.Search/SearchAll": rules={4:marked(25)};break;
+            case "bilibili.main.community.reply.v1.Reply/MainList": rules={11:drop};break;
+            default:return {};
+          }
+          const body=framed?src.subarray(5):src;
+          const out=edit(body,rules);
+          if (out===body) return {};
+          if (!framed) return {body:out};
+          const prefix=new Uint8Array(5);
+          new DataView(prefix.buffer).setUint32(1,out.length);
+          return {body:join([prefix,out])};
+        }
+        let result;
+        try {result=filter();} catch (_) {result={};}
+        $done(result);
+      })();
+  rail-ad-slot:
+    payload: |-
+      // 仅处理已识别的两个广告位，不访问业务网关。
+      (function () {
+        if ($request.method !== "POST") return $done({});
+        let slot;
+        try { slot = JSON.parse($request.body).placementNo; }
+        catch (_) { return $done({}); }
+        if (slot !== "0007" && slot !== "G0054") return $done({});
+        const item = slot === "0007" ? {billMaterialsId:"1", filePath:"#", creativeType:1} : {};
+        const result = {materialsList:[item]};
+        if (slot === "0007") result.advertParam = {skipTime:1};
+        else result.code = "00";
+        $done({response:{status:200,headers:{"Content-Type":"application/json"},body:JSON.stringify(result)}});
+      })();
+  umetrip-ads:
+    payload: |-
+      // Umetrip home, schema from xingjiu29/Umetrip. No storage, logs or network.
+      (function () {
+        const src = $response.body;
+        if (!(src instanceof Uint8Array) || src.length > 300000) return $done({});
+        // Only parse the known field chain. Reject truncated or unsupported encodings.
+        function fields(buf) {
+          let pos = 0;
+          const list = [];
+          function read() {
+            let v = 0;
+            for (let i=0; i<5 && pos<buf.length; i++) {
+              const b = buf[pos++];
+              v += (b & 127) * Math.pow(128,i);
+              if (b < 128) return v;
+            }
+            throw Error();
+          }
+          while (pos < buf.length) {
+            const start = pos, key = read(), wire = key % 8;
+            if (key < 8 || key > 4294967295 || list.length >= 4096) throw Error();
+            let data;
+            if (wire === 2) {
+              const size = read();
+              if (size > buf.length-pos) throw Error();
+              data = buf.subarray(pos,pos+size);
+              pos += size;
+            } else if (wire === 0) {
+              let count = 0;
+              do {
+                if (pos >= buf.length || ++count > 10 || (count===10 && buf[pos]>1)) throw Error();
+              } while (buf[pos++] >= 128);
+            } else if (wire === 1 || wire === 5) pos += wire === 1 ? 8 : 4;
+            else throw Error();
+            if (pos > buf.length) throw Error();
+            list.push({key,data,raw:buf.subarray(start,pos)});
+          }
+          return list;
+        }
+        function advert(buf) {
+          const f = fields(buf);
+          const labels = f.filter(x=>x.key===298);
+          if (labels.length!==1 || labels[0].data.length>64) return false;
+          const label=String.fromCharCode(...labels[0].data);
+          return /^[ \t\r\n]*ADVERT[ \t\r\n]*$/.test(label) &&
+            f.some(x=>x.key===66 || x.key===258);
+        }
+        function clean(buf,level) {
+          const parts = [];
+          for (const f of fields(buf)) {
+            if (f.key !== [58,10,18,42][level]) {parts.push(f.raw); continue;}
+            if (level===3) {if (!advert(f.data)) parts.push(f.raw); continue;}
+            const sub = clean(f.data,level+1);
+            if (sub===f.data) {parts.push(f.raw); continue;}
+            const head=[f.key];
+            let size=sub.length;
+            while (size>=128) {head.push((size%128)+128);size=Math.floor(size/128);}
+            head.push(size);
+            parts.push(head,sub);
+          }
+          const length=parts.reduce((n,p)=>n+p.length,0);
+          if (length===buf.length) return buf;
+          const out=new Uint8Array(length);
+          let off=0;
+          for (const x of parts) {out.set(x,off);off+=x.length;}
+          return out;
+        }
+        let out;
+        try {out=clean(src,0);} catch (_) {return $done({});}
+        $done(out===src ? {} : {body:out});
+      })();

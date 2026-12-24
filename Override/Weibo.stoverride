@@ -1,0 +1,68 @@
+name: 'Weibo'
+desc: '微博｜开屏预加载、广告接口、时间线、详情、评论及转发广告过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weibo.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.2.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+rules:
+  - 'DOMAIN,adstrategy.biz.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,adimg.uve.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,ad.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,adpinpai.video.weibocdn.com,REJECT,pre-matching'
+  - 'DOMAIN,click.uve.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,preload-click.uve.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,preload-impression.uve.weibo.com,REJECT,pre-matching'
+
+http:
+  mitm:
+    - 'bootpreload.uve.weibo.com'
+    - 'bootrealtime.uve.weibo.com'
+    - 'sdkapp.uve.weibo.com'
+    - 'wbapp.uve.weibo.com'
+    - 'api.weibo.cn'
+    - 'api.weibo.com'
+    - 'mapi.weibo.cn'
+    - 'mapi.weibo.com'
+    - 'weibointl.api.weibo.cn'
+    - 'weibointl.api.weibo.com'
+
+  mock:
+    - match: '^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\.uve\.weibo\.com/wbapplua/wbpullad\.lua(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"cached_ad":{"ads":[],"delete_days":7}}'
+    - match: '^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\.uve\.weibo\.com/v[12]/ad/preload(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"background_interval":5,"last_ad_show_interval":1800,"realtime_api_timeout":1000,"realtime_video_stall_time":300,"foreground_req_preload":true,"disable_show_lfid_list":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400},"ads":[]}'
+    - match: '^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\.uve\.weibo\.com/(?:v\d/ad/realtime|(?:v\d/)?preload/get_ad)(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"ads":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400}}'
+    - match: '^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\.uve\.weibo\.com/interface/sdk/sdkad\.php(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"ads":[],"show_push_splash_ad":false,"needlocation":false,"background_delay_display_time":31536000,"lastAdShow_delay_display_time":31536000,"realtime_ad_video_stall_time":0,"realtime_ad_timeout_duration":0}'
+
+    - match: '^https://m?api\.weibo\.(?:cn|com)/\d/ad/(?:preload|weibointl)(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://m?api\.weibo\.(?:cn|com)/\d+/(?:statuses/(?:unread_hot_timeline|container_timeline(?:_hot|_topic)?)|flowlist)(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.statuses | type) == "array" then .statuses |= map(select((try (ad) catch false) != true)) else . end | if (.items | type) == "array" then .items |= map(select((try ((.data | ad) or (.status | ad)) catch false) != true)) else . end) catch $raw'
+    - '^https://weibointl\.api\.weibo\.(?:cn|com)/portal\.php\?(?:[^#&]*&)*a=get_coopen_ads(?:&|$) response-jq . as $raw | try (if (.data|type)=="object" and (.data.display_ad|type)=="number" then .data.display_ad=1 else . end) catch $raw'
+    - '^https://m?api\.weibo\.(?:cn|com)/\d+/comments/build_comments(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.datas | type) == "array" then .datas |= map(select((try (.data | ad) catch false) != true)) else . end) catch $raw'
+    - '^https://m?api\.weibo\.(?:cn|com)/\d+/statuses/repost_timeline(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.hot_reposts | type) == "array" then .hot_reposts |= map(select((try (ad) catch false) != true)) else . end | if (.reposts | type) == "array" then .reposts |= map(select((try (ad) catch false) != true)) else . end) catch $raw'
+    - '^https://m?api\.weibo\.(?:cn|com)/\d+/statuses/container_detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.pageHeader.data.items | type) == "array" then .pageHeader.data.items |= map(select((try (.category=="card" and (.data.is_ad_card==1 or .data.is_ad_card=="1")) catch false) != true)) else . end) catch $raw'
+    - '^https://weibointl\.api\.weibo\.(?:cn|com)/portal\.php\?(?:[^#&]*&)*a=open_app(?:&|$) response-jq . as $raw | try (if (.data.detail_banner_ad | type) == "array" then .data.detail_banner_ad=[] else . end) catch $raw'

@@ -1,0 +1,106 @@
+name: 'Umetrip'
+desc: '航旅纵横｜礼遇广告与首页明确标注的广告区块。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Umetrip.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.2'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'oss.umetrip.com'
+    - 'home.umetrip.com'
+    - 'umehome.umetrip.com'
+
+  mock:
+    - match: '^https://oss\.umetrip\.com/fs/advert/polite(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  script:
+    - name: 'umetrip-ads'
+      match: '^https://(?:home|umehome)\.umetrip\.com/gateway/api/umetrip/native(?:/?(?:\?|$))'
+      type: response
+      require-body: true
+      timeout: 5
+      max-size: 524288
+      binary-mode: true
+
+script-providers:
+  umetrip-ads:
+    payload: |-
+      // Umetrip home, schema from xingjiu29/Umetrip. No storage, logs or network.
+      (function () {
+        const src = $response.body;
+        if (!(src instanceof Uint8Array) || src.length > 300000) return $done({});
+        // Only parse the known field chain. Reject truncated or unsupported encodings.
+        function fields(buf) {
+          let pos = 0;
+          const list = [];
+          function read() {
+            let v = 0;
+            for (let i=0; i<5 && pos<buf.length; i++) {
+              const b = buf[pos++];
+              v += (b & 127) * Math.pow(128,i);
+              if (b < 128) return v;
+            }
+            throw Error();
+          }
+          while (pos < buf.length) {
+            const start = pos, key = read(), wire = key % 8;
+            if (key < 8 || key > 4294967295 || list.length >= 4096) throw Error();
+            let data;
+            if (wire === 2) {
+              const size = read();
+              if (size > buf.length-pos) throw Error();
+              data = buf.subarray(pos,pos+size);
+              pos += size;
+            } else if (wire === 0) {
+              let count = 0;
+              do {
+                if (pos >= buf.length || ++count > 10 || (count===10 && buf[pos]>1)) throw Error();
+              } while (buf[pos++] >= 128);
+            } else if (wire === 1 || wire === 5) pos += wire === 1 ? 8 : 4;
+            else throw Error();
+            if (pos > buf.length) throw Error();
+            list.push({key,data,raw:buf.subarray(start,pos)});
+          }
+          return list;
+        }
+        function advert(buf) {
+          const f = fields(buf);
+          const labels = f.filter(x=>x.key===298);
+          if (labels.length!==1 || labels[0].data.length>64) return false;
+          const label=String.fromCharCode(...labels[0].data);
+          return /^[ \t\r\n]*ADVERT[ \t\r\n]*$/.test(label) &&
+            f.some(x=>x.key===66 || x.key===258);
+        }
+        function clean(buf,level) {
+          const parts = [];
+          for (const f of fields(buf)) {
+            if (f.key !== [58,10,18,42][level]) {parts.push(f.raw); continue;}
+            if (level===3) {if (!advert(f.data)) parts.push(f.raw); continue;}
+            const sub = clean(f.data,level+1);
+            if (sub===f.data) {parts.push(f.raw); continue;}
+            const head=[f.key];
+            let size=sub.length;
+            while (size>=128) {head.push((size%128)+128);size=Math.floor(size/128);}
+            head.push(size);
+            parts.push(head,sub);
+          }
+          const length=parts.reduce((n,p)=>n+p.length,0);
+          if (length===buf.length) return buf;
+          const out=new Uint8Array(length);
+          let off=0;
+          for (const x of parts) {out.set(x,off);off+=x.length;}
+          return out;
+        }
+        let out;
+        try {out=clean(src,0);} catch (_) {return $done({});}
+        $done(out===src ? {} : {body:out});
+      })();

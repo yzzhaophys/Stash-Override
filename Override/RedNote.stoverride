@@ -1,0 +1,70 @@
+name: 'RedNote'
+desc: '小红书｜过滤开屏、信息流及搜索广告，热搜和搜索提示可选。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png'
+category: '去广告'
+date: '2026-12-24'
+version: '1.3.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+arguments-version: 1
+arguments:
+  filter_hot:
+    type: switch
+    title: '过滤热搜榜单'
+    default: false
+  filter_hints:
+    type: switch
+    title: '过滤搜索框推荐词'
+    default: false
+
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '仅控制命中广告域名后的拒绝方式。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+
+rules:
+  - 'DOMAIN,ads-i1.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-i2.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-i3.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,t-ads.rnote.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-img-al.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-img-qc.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-video-al.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-video-qc.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-img-bak.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ads-vp5.xhscdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,t-ads.xiaohongshu.com,${args.domain_policy},pre-matching'
+
+http:
+  mitm:
+    - 'edith.xiaohongshu.com'
+    - 'edith.rnote.com'
+    - 'rec.xiaohongshu.com'
+    - 'rec.rnote.com'
+    - 'www.xiaohongshu.com'
+    - 'www.rnote.com'
+    - 'so.xiaohongshu.com'
+    - 'so.rnote.com'
+  mock:
+    - match: '^https://www\.(?:xiaohongshu|rnote)\.com/api/(?:marketing/box/trigger|sns/v\d+/ads/resource)(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+  body-rewrite:
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config(?:/?(?:\?|$)) response-jq if (try ((.data.ads_groups | type) == "array") catch false) then .data.ads_groups |= map(if type == "object" and (.ads | type) == "array" then .ads = [] else . end) else . end'
+    - '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end'
+    - '^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.splash.ads | type) == "array" then .data.splash.ads = [] else . end) catch $raw'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'

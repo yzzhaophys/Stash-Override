@@ -1,0 +1,166 @@
+name: 'Bilibili'
+desc: '哔哩哔哩｜开屏、首页与短视频流、直播、播放页、动态、搜索和评论广告（部分二进制响应需未压缩），热搜可选。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.3'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+arguments-version: 1
+arguments:
+  filter_hot:
+    type: switch
+    title: '过滤搜索热搜'
+    default: false
+
+http:
+  mitm:
+    - 'app.bilibili.com'
+    - 'app.biliapi.net'
+    - 'app.biliapi.com'
+    - 'api.bilibili.com'
+    - 'api.biliapi.net'
+    - 'api.live.bilibili.com'
+    - 'grpc.bilibili.com'
+    - 'grpc.biliapi.net'
+
+  mock:
+    - match: '^https://api\.(?:bilibili\.com|biliapi\.net)/x/vip/ads/materials(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":-404,"message":"-404","ttl":1,"data":null}'
+
+  body-rewrite:
+    - '^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/splash/(?:brand/list|event/list2|list|show)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "object" then .data |= del(.event_list,.preload,.show) else . end) catch $raw'
+    - '^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/feed/index(?:/(?:relate/)?story)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.items | type) == "array" then .data.items |= map(select((try (.is_ad == true or .is_ad == 1 or .is_ad == "1" or .goto == "ad" or ((.card_type // "" | tostring) | startswith("cm_")) or ((.card_goto // "" | tostring) | test("^(ad_|vertical_ad_)"))) catch false) != true) | if (try (.share_bottom_button | type == "array") catch false) then .share_bottom_button |= map(select((try (.type == 20 and (.button_metas | type == "array") and any(.button_metas[]; .text == "助TA必火" or ((.link // "") | test("^https?://cm[.]bilibili[.]com/fly-h5([?#]|$)")))) catch false) != true)) else . end) else . end) catch $raw'
+    - '^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/search/square(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.filter_hot} then (if (.data | type) == "array" then .data |= map(select((try (.type == "trending") catch false) != true)) else . end) else . end) catch $raw'
+    - '^https://api\.(?:bilibili\.com|biliapi\.net)/x/web-interface/wbi/index/top/feed/rcmd(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.item | type) == "array" then .data.item |= map(select((try (.goto == "ad") catch false) != true)) else . end) catch $raw'
+    - '^https://api\.live\.bilibili\.com/xlive/app-interface/v2/index/feed(?:/?(?:\?|$)) response-jq def ad: def flag: . == true or . == 1 or . == "1"; (.is_ad | flag) or (.show_ad_icon | flag) or (.ad_transparent_content | if type == "string" then test("[^[:space:]]") elif type == "object" then length > 0 else false end); . as $raw | try (if (.data.card_list | type) == "array" then .data.card_list |= map(select((try (.card_data.small_card_v1 | ad) catch false) != true)) else . end) catch $raw'
+    - '^https://api\.live\.bilibili\.com/xlive/app-interface/v2/room/recList(?:/?(?:\?|$)) response-jq def ad: def flag: . == true or . == 1 or . == "1"; (.is_ad | flag) or (.show_ad_icon | flag) or (.ad_transparent_content | if type == "string" then test("[^[:space:]]") elif type == "object" then length > 0 else false end); . as $raw | try (if (.data.list | type) == "array" then .data.list |= map(select((try ad catch false) != true)) else . end) catch $raw'
+    - '^https://api\.(?:bilibili\.com|biliapi\.net)/pgc/page/(?:bangumi|cinema/tab)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.result.modules | type) == "array" then .result.modules |= map(if (try (.items | type == "array") catch false) then .items |= map(select((try (.is_ad == true or .is_ad == 1 or .goto == "ad") catch false) != true)) else . end) else . end) catch $raw'
+
+  script:
+    - name: 'bilibili-ads'
+      match: '^https://(?:grpc|app)\.(?:bilibili\.com|biliapi\.net)/bilibili\.(?:app\.(?:view\.v1\.View/View|viewunite\.v1\.View/(?:View|RelatesFeed|AIRelateAsync)|playerunite\.v1\.Player/PlayViewUnite|dynamic\.v2\.Dynamic/Dyn(?:All|Video)(?:Personal)?)|polymer\.app\.search\.v1\.Search/SearchAll|main\.community\.reply\.v1\.Reply/MainList)(?:\?|$)'
+      type: response
+      require-body: true
+      binary-mode: true
+      max-size: 4194304
+      timeout: 5
+
+script-providers:
+  bilibili-ads:
+    payload: |-
+      // Wire field numbers verified against Biliverse ADBlock v0.7.5.
+      // Preserve unknown wire bytes. Only handle one uncompressed unary response.
+      (function () {
+        function filter() {
+          const src = $response.body;
+          const path = $request.url.split("?")[0].split("/").slice(3).join("/");
+          const headers = $response.headers || {};
+          const header = name => String(headers[Object.keys(headers).find(k => k.toLowerCase() === name)] || "");
+          const type = header("content-type").split(";")[0].trim().toLowerCase();
+          if (!(src instanceof Uint8Array) || src.length > 4194304 ||
+              (header("grpc-status") || "0") !== "0" || ($response.status && Number($response.status) !== 200)) return {};
+          const framed = ["application/grpc","application/grpc+proto"].includes(type);
+          if (!framed && !["application/protobuf","application/x-protobuf","application/vnd.google.protobuf"].includes(type)) return {};
+          if (framed && (src.length < 5 || src[0] !== 0 ||
+              new DataView(src.buffer,src.byteOffset,5).getUint32(1) !== src.length-5)) return {};
+          let budget = 60000;
+          function fields(buf) {
+            let pos = 0;
+            function number(wide) {
+              let n = 0;
+              for (let i=0;i<(wide?10:5);i++) {
+                if (pos>=buf.length) throw Error();
+                const b = buf[pos++];
+                if (i===9 && b>1) throw Error();
+                n += (b&127)*Math.pow(128,i);
+                if (b<128) return n;
+              }
+              throw Error();
+            }
+            const list = [];
+            while (pos<buf.length) {
+              if (--budget<0) throw Error();
+              const start=pos, tag=number(false), key=buf.subarray(start,pos);
+              const id=Math.floor(tag/8), wire=tag%8;
+              if (!id || id>536870911) throw Error();
+              let value;
+              if (wire===0) value=number(true);
+              else if (wire===2) {
+                const size=number(false);
+                value=buf.subarray(pos,pos+size);
+                pos+=size;
+              } else if (wire===1 || wire===5) pos+=wire===1?8:4;
+              else throw Error();
+              if (pos>buf.length) throw Error();
+              list.push({id,wire,key,value,raw:buf.subarray(start,pos)});
+            }
+            return list;
+          }
+          function join(parts) {
+            const out=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));
+            let i=0;
+            for (const p of parts) {out.set(p,i);i+=p.length;}
+            return out;
+          }
+          function lengthBytes(n) {
+            const bytes=[];
+            while (n>=128) {bytes.push((n&127)|128);n>>>=7;}
+            bytes.push(n);
+            return new Uint8Array(bytes);
+          }
+          function edit(buf,rules) {
+            let changed=false;
+            const parts=[];
+            for (const f of fields(buf)) {
+              const fn=rules[f.id];
+              if (!fn || f.wire!==2) {parts.push(f.raw);continue;}
+              const value=fn(f.value);
+              if (value===f.value) {parts.push(f.raw);continue;}
+              changed=true;
+              if (value!==null) parts.push(f.key,lengthBytes(value.length),value);
+            }
+            return changed?join(parts):buf;
+          }
+          const drop=()=>null;
+          const nested=rules=>buf=>edit(buf,rules);
+          const marked=id=>buf=>fields(buf).some(f=>f.id===id && f.wire===2)?null:buf;
+          function enumIs(buf,id,n) {
+            const hits=fields(buf).filter(f=>f.id===id);
+            return hits.length===1 && hits[0].wire===0 && hits[0].value===n;
+          }
+          const dynamic=buf=>enumIs(buf,1,15)?null:buf;
+          const fragment=buf=>fields(buf).some(f=>f.id===1 && f.wire===2 && enumIs(f.value,3,1))?null:buf;
+          let rules;
+          switch (path) {
+            case "bilibili.app.view.v1.View/View": rules={10:marked(28),30:drop,31:drop,41:drop,48:drop};break;
+            case "bilibili.app.viewunite.v1.View/View": rules={7:drop};break;
+            case "bilibili.app.viewunite.v1.View/AIRelateAsync": rules={1:drop};break;
+            case "bilibili.app.viewunite.v1.View/RelatesFeed": rules={1:marked(6)};break;
+            case "bilibili.app.playerunite.v1.Player/PlayViewUnite": rules={10:nested({1:fragment})};break;
+            case "bilibili.app.dynamic.v2.Dynamic/DynAll":
+            case "bilibili.app.dynamic.v2.Dynamic/DynVideo": rules={1:nested({1:dynamic})};break;
+            case "bilibili.app.dynamic.v2.Dynamic/DynAllPersonal":
+            case "bilibili.app.dynamic.v2.Dynamic/DynVideoPersonal": rules={1:dynamic};break;
+            case "bilibili.polymer.app.search.v1.Search/SearchAll": rules={4:marked(25)};break;
+            case "bilibili.main.community.reply.v1.Reply/MainList": rules={11:drop};break;
+            default:return {};
+          }
+          const body=framed?src.subarray(5):src;
+          const out=edit(body,rules);
+          if (out===body) return {};
+          if (!framed) return {body:out};
+          const prefix=new Uint8Array(5);
+          new DataView(prefix.buffer).setUint32(1,out.length);
+          return {body:join([prefix,out])};
+        }
+        let result;
+        try {result=filter();} catch (_) {result={};}
+        $done(result);
+      })();

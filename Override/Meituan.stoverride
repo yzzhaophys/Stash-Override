@@ -1,0 +1,31 @@
+name: 'Meituan'
+desc: '美团｜开屏图片、购物车推广横幅，搜索提示和热词可选。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MeiTuanItakeaway.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.2'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+arguments-version: 1
+arguments:
+  filter_hot:
+    type: switch
+    title: '过滤搜索热词'
+    default: false
+  filter_hints:
+    type: switch
+    title: '过滤搜索提示'
+    default: false
+
+http:
+  mitm:
+    - 'mop.meituan.com'
+    - 'apimobile.meituan.com'
+
+  body-rewrite:
+    - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
+    - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
+    - '^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw'

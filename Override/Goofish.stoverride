@@ -1,0 +1,26 @@
+name: 'Goofish'
+desc: '闲鱼｜开屏、首页、同城及搜索广告过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/FleaMarket.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.2'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'acs.m.goofish.com'
+    - 'g-acs.m.goofish.com'
+
+  mock:
+    - match: '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw'
+    - '^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw'

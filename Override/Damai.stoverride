@@ -1,0 +1,37 @@
+name: 'Damai'
+desc: '大麦｜开屏与营销弹窗，搜索热词和我的页横幅可选。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Damai.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.1.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+arguments-version: 1
+arguments:
+  filter_mine_banner:
+    type: switch
+    title: '过滤我的页顶部推广横幅'
+    description: '可能隐藏活动入口，保留会员权益和订单。'
+    default: false
+  filter_hot:
+    type: switch
+    title: '过滤搜索热词'
+    default: false
+
+http:
+  mitm:
+    - 'acs.m.taobao.com'
+
+  mock:
+    - match: '^https://acs\.m\.taobao\.com/gw/mtop\.damai\.(?:wireless\.home\.welcome|mec\.popup\.get)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://acs\.m\.taobao\.com/gw/mtop\.damai\.mec\.aristotle\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.filter_hot} then (if (.data.data.top.keywords | type) == "array" then .data.data.top.keywords |= [] else . end) else . end) catch $raw'
+    - '^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.filter_mine_banner} and ((.data.banner | type) == "object" or (.data.banner | type) == "array") then del(.data.banner) else . end) catch $raw'

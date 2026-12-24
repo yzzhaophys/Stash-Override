@@ -1,0 +1,25 @@
+name: 'ChinaMobile'
+desc: '中国移动｜移动云盘广告及探索页广告过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaMobile.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.1'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'ad.mcloud.139.com'
+    - 'app.10086.cn'
+
+  mock:
+    - match: '^https://app\.10086\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos(?:/?(?:\?|$)) response-jq . as $raw | try (if (.body | type) == "array" then .body |= [] else . end) catch $raw'

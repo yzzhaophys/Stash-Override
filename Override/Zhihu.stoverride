@@ -1,0 +1,31 @@
+name: 'Zhihu'
+desc: '知乎｜广告请求、推荐流、热榜、问题与回答广告过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Zhihu.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.1.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'api.zhihu.com'
+    - 'www.zhihu.com'
+
+  mock:
+    - match: '^https://api\.zhihu\.com/(?:ad-style-service/request|distribute/rhea/qa_ad_card/h5/recommendation)(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://api\.zhihu\.com/topstory/recommend(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type == "ad" or .type=="ad_card" or .is_ad==true or ((.common_card.footline.elements // []) | any(.text.panel_text=="广告"))) catch false) != true)) else . end) catch $raw'
+    - '^https://api\.zhihu\.com/questions/\d+(?:/answers|/feeds)?(?:/?(?:\?|$)) response-jq . as $raw | try (if type=="object" then del(.ad_info) | if (.data|type)=="object" then del(.data.ad_info) else . end else . end) catch $raw'
+    - '^https://api\.zhihu\.com/next-render(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="ad" or .type=="ad_card" or ((.adjson|type)=="object" and .adjson!={})) catch false) != true)) else . end) catch $raw'
+    - '^https://www\.zhihu\.com/api/v4/articles/\d+/recommendations?(?:/?(?:\?|$)) response-jq . as $raw | try (if type=="object" then del(.ad_info) else . end) catch $raw'
+    - '^https://api\.zhihu\.com/topstory/hot-lists/total(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.ad==true or .ad==1 or ((.ad|type)=="object" and .ad!={})) catch false) != true)) else . end) catch $raw'
+    - '^https://api\.zhihu\.com/v2/topstory/hot-lists/everyone-seeing(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.data | type) == "array" then .data.data |= map(select((try (.target.metrics_area.text=="合作推广") catch false) != true)) else . end) catch $raw'
+    - '^https://api\.zhihu\.com/next-bff(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.origin_data | (.type=="ad" or .type=="ad_card" or .resource_type=="ad" or .resource_type=="ad_card")) catch false) != true)) else . end) catch $raw'

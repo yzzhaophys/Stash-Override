@@ -1,0 +1,42 @@
+name: 'Amap'
+desc: '高德地图｜开屏、搜索与地点详情推广过滤，可选隐藏搜索热词。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.1.0'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+arguments-version: 1
+arguments:
+  filter_search_hints:
+    type: switch
+    title: '过滤搜索热词'
+    default: false
+
+rules:
+  - 'DOMAIN,optimus-ads.amap.com,REJECT,pre-matching'
+
+http:
+  mitm:
+    - 'amap-aos-info-nogw.amap.com'
+    - 'm5.amap.com'
+    - 'info.amap.com'
+  mock:
+    - match: '^https://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://m5\.amap\.com/ws/shield/search_poi/tips_adv(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+  body-rewrite:
+    - '^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen(?:/?(?:\?|$)) response-jq if (try ((.data.ad | type) == "array") catch false) then .data.ad = [] else . end'
+    - '^https://m5\.amap\.com/ws/shield/scene/recommend(?:/?(?:\?|$)) response-jq if (try (${args.filter_search_hints} and (.data.shadingWords | type) == "object") catch false) then .data.shadingWords = {} else . end'
+    - '^https://m5\.amap\.com/ws/shield/search_poi/search/sp(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.modules | has("CustomerServiceAdEntrances")) and (.data.regions.listManage | type) == "array" then del(.data.modules.CustomerServiceAdEntrances) | .data.regions.listManage |= map(select(. != "CustomerServiceAdEntrances")) else . end) catch $raw'
+    - '^https://info\.amap\.com/ws/shield/search/poi/detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.regions | type) == "object" then .data |= (.modules as $m | (["adStoreBigBannerModule","yellowPageAdRecommendModule"] | map(select(. as $k | $m | has($k)))) as $drop | def refs: if type == "array" then map(select(. as $k | ($drop | index($k)) == null)) else . end; del(.modules.adStoreBigBannerModule,.modules.yellowPageAdRecommendModule) | .regions |= map_values(refs) | if (.meta.half_hidden_modules | type) == "array" then .meta.half_hidden_modules |= refs else . end) else . end) catch $raw'

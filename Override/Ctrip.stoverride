@@ -1,0 +1,27 @@
+name: 'Ctrip'
+desc: '携程旅行｜行程广告与广告曝光请求过滤。需 MitM。'
+author: 'yzzhao'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Ctrip.png'
+category: '去广告'
+date: '2026-12-22'
+version: '1.0.2'
+
+# Original Author: your98k
+# Maintainer: yzzhao
+
+http:
+  mitm:
+    - 'm.ctrip.com'
+    - 'ma-adx.ctrip.com'
+
+  mock:
+    - match: '^https://m\.ctrip\.com/(?:restapi/soa2/13916/tripAds|(?i:restapi/soa2/13916/json/tripAds))(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://ma-adx\.ctrip\.com/(?i:_ma\.gif)(?:/?(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'image/gif'
+      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'

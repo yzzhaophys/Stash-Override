@@ -1,0 +1,25 @@
+name: Build Stash collection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Override/**', 'build.rb']
+permissions:
+  contents: write
+concurrency:
+  group: build-main
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ruby build.rb
+          git add Collection/AdBlock.stoverride
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Rebuild reviewed overrides'
+            git push
+          fi
