@@ -76,6 +76,11 @@ rules:
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN,pglstatp-sdk-toutiao.com,REJECT,pre-matching
+- DOMAIN,pglstatp-snssdk-toutiao.com,REJECT,pre-matching
+- DOMAIN,pangolin.snssdk.com,REJECT,pre-matching
+- DOMAIN,dsp.toutiao.com,REJECT,pre-matching
+- DOMAIN,ads.zijieapi.com,REJECT,pre-matching
 - DOMAIN,ad.zijieapi.com,REJECT,pre-matching
 - DOMAIN,ads3-normal.zijieapi.com,REJECT,pre-matching
 - DOMAIN,ads5-normal.zijieapi.com,REJECT,pre-matching
@@ -89,6 +94,9 @@ rules:
 - DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,pre-matching
 - DOMAIN-REGEX,^ads[0-9]+-normal-(hl|lf|lq)\.zijieapi\.com$,REJECT
 - DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-ad\.qznovelvod\.com$,REJECT
+- DOMAIN,ad.3.cn,REJECT,pre-matching
+- DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
+- DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
 - DOMAIN,addata.jd.com,REJECT,pre-matching
 - DOMAIN,dsp-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
@@ -125,6 +133,8 @@ rules:
 - DOMAIN,t-ads.xiaohongshu.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
 - DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
+- DOMAIN,dsp.edm.weibo.cn,REJECT,pre-matching
+- DOMAIN,promote.biz.weibo.cn,REJECT,pre-matching
 - DOMAIN,adstrategy.biz.weibo.com,REJECT,pre-matching
 - DOMAIN,adimg.uve.weibo.com,REJECT,pre-matching
 - DOMAIN,ad.weibo.com,REJECT,pre-matching

@@ -5,13 +5,15 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Weibo.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.2.0'
+date: '2026-12-24'
+version: '1.2.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 rules:
+  - 'DOMAIN,dsp.edm.weibo.cn,REJECT,pre-matching'
+  - 'DOMAIN,promote.biz.weibo.cn,REJECT,pre-matching'
   - 'DOMAIN,adstrategy.biz.weibo.com,REJECT,pre-matching'
   - 'DOMAIN,adimg.uve.weibo.com,REJECT,pre-matching'
   - 'DOMAIN,ad.weibo.com,REJECT,pre-matching'
