@@ -87,8 +87,8 @@ rules:
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
 - DOMAIN,frontier100-toutiao-lq.fqnovel.com,REJECT
-- DOMAIN,pglstatp-sdk-toutiao.com,REJECT,pre-matching
-- DOMAIN,pglstatp-snssdk-toutiao.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,pglstatp-sdk-toutiao.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com,REJECT,pre-matching
 - DOMAIN,pangolin.snssdk.com,REJECT,pre-matching
 - DOMAIN,dsp.toutiao.com,REJECT,pre-matching
 - DOMAIN,ads.zijieapi.com,REJECT,pre-matching
@@ -103,7 +103,11 @@ rules:
 - DOMAIN-REGEX,^[a-z0-9-]+-ad-sign\.(byteimg\.com|fqnovelpic\.com)$,REJECT
 - DOMAIN-SUFFIX,ad.pangle.cn,REJECT,pre-matching
 - DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,pre-matching
-- DOMAIN-REGEX,^ads[0-9]+-normal-(hl|lf|lq)\.zijieapi\.com$,REJECT
+- DOMAIN-REGEX,^ads[0-9]+-normal(-[a-z0-9]+)+\.zijieapi\.com$,REJECT
+- DOMAIN-REGEX,^ads([01246789]|[0-9][0-9]+)-normal\.zijieapi\.com$,REJECT
+- DOMAIN-REGEX,^pangolin(-[a-z0-9]+)+\.snssdk\.com$,REJECT
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*pangolin-dsp-toutiao[0-9]*(-b)?\.com$,REJECT
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*(pangolin-sdk-toutiao|pglstatp-toutiao)([0-9]+(-b)?|-b)\.com$,REJECT
 - DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-ad\.qznovelvod\.com$,REJECT
 - DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.dailygn\.com$,REJECT
 - DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.byteimg\.com$,REJECT
