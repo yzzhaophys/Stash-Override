@@ -30,11 +30,15 @@ files.each do |path|
     (http[k]||=[]).concat(rewrite.call(v))
   end
 end
+# Keep Douyin's existing /ad/ mock instead of rejecting unrelated zlink URLs.
+if http.fetch('mitm',[]).include?('zlink.ugsdk.cn') && http.fetch('mock',[]).any?{|m| m['match']=='^https://zlink\.ugsdk\.cn/ad/' && m['status-code']==404}
+  rules.delete('DOMAIN,zlink.ugsdk.cn,${args.fanqienovel_ad_policy}')
+end
 rules.uniq!
 raise 'Rule conflict' unless rules.map{|x|x.split(',')[0,2]}.uniq.size==rules.size
 http.each_value(&:uniq!)
 raise 'Unexpected MitM' if http['mitm'].any?{|x|x.include?('*')}
-data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 款应用去广告，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>1,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
+data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 款应用去广告，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>2,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
 out="# Original Author: your98k\n# Maintainer: yzzhao\n"+YAML.dump(data,line_width:-1).sub(/\A---\n/,'')
 raise 'Serialization' unless YAML.safe_load(out)==data
 raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sort==args.keys.sort

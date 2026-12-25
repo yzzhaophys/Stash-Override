@@ -6,7 +6,7 @@ openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlo
 desc: 25 款应用去广告，涉及 59 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
-arguments-version: 1
+arguments-version: 2
 arguments:
   amap_filter_search_hints:
     type: switch
@@ -35,16 +35,28 @@ arguments:
     title: DiDi · 过滤个人页福利推广
     default: true
     description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  fanqienovel_ad_policy:
+    type: select
+    title: FanqieNovel · 广告与埋点拦截方式
+    description: 控制广告 SDK、贴片广告视频与埋点域名的拦截方式。默认提前拒绝；若遇个别网络环境异常可切为常规 REJECT。
+    default: REJECT,pre-matching
+    options:
+    - value: REJECT,pre-matching
+      label: 提前拒绝（默认）
+    - value: REJECT
+      label: 常规拒绝（兼容性更好）
+    - value: REJECT-DROP
+      label: 静默丢弃
   fanqienovel_block_mgsdk:
     type: select
-    title: FanqieNovel · 拦截小游戏试玩
-    description: 可能影响字节系应用内的小游戏和试玩奖励。如需使用，请关闭本项。
-    default: "^"
+    title: FanqieNovel · 拦截小游戏试玩广告包
+    description: 阻断后台动辄数十 MB 的字节小游戏试玩广告资源包（*-mgsdk-sign.dailygn.com / byteimg.com）及小游戏广告位，可显著省流量并提升加载速度；若需游玩内置小游戏请选直连放行。
+    default: REJECT,pre-matching
     options:
-    - value: "^"
-      label: 开启
-    - value: a^
-      label: 关闭，按原分流处理
+    - value: REJECT,pre-matching
+      label: 拦截（推荐，省流量提速）
+    - value: DIRECT
+      label: 直连放行（玩内置小游戏时选）
   meituan_filter_hot:
     type: switch
     title: Meituan · 过滤搜索热词
@@ -86,33 +98,95 @@ rules:
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
-- DOMAIN,frontier100-toutiao-lq.fqnovel.com,REJECT
-- DOMAIN-SUFFIX,pglstatp-sdk-toutiao.com,REJECT,pre-matching
-- DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com,REJECT,pre-matching
-- DOMAIN,pangolin.snssdk.com,REJECT,pre-matching
-- DOMAIN,dsp.toutiao.com,REJECT,pre-matching
-- DOMAIN,ads.zijieapi.com,REJECT,pre-matching
-- DOMAIN,ad.zijieapi.com,REJECT,pre-matching
-- DOMAIN,ads3-normal.zijieapi.com,REJECT,pre-matching
-- DOMAIN,ads5-normal.zijieapi.com,REJECT,pre-matching
-- DOMAIN,ad.toutiao.com,REJECT,pre-matching
-- DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,pre-matching
-- DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,pre-matching
-- DOMAIN,ads.toutiao.com,REJECT,pre-matching
-- DOMAIN,lf-ad-ies.bytecdn.cn,REJECT,pre-matching
-- DOMAIN-REGEX,^[a-z0-9-]+-ad-sign\.(byteimg\.com|fqnovelpic\.com)$,REJECT
-- DOMAIN-SUFFIX,ad.pangle.cn,REJECT,pre-matching
-- DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,pre-matching
-- DOMAIN-REGEX,^ads[0-9]+-normal(-[a-z0-9]+)+\.zijieapi\.com$,REJECT
-- DOMAIN-REGEX,^ads([01246789]|[0-9][0-9]+)-normal\.zijieapi\.com$,REJECT
-- DOMAIN-REGEX,^pangolin(-[a-z0-9]+)+\.snssdk\.com$,REJECT
-- DOMAIN-REGEX,^([a-z0-9-]+\.)*pangolin-dsp-toutiao[0-9]*(-b)?\.com$,REJECT
-- DOMAIN-REGEX,^([a-z0-9-]+\.)*(pangolin-sdk-toutiao|pglstatp-toutiao)([0-9]+(-b)?|-b)\.com$,REJECT
-- DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-ad\.qznovelvod\.com$,REJECT
-- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.dailygn\.com$,REJECT
-- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.byteimg\.com$,REJECT
-- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}minigame[0-9]*-normal\.zijieapi\.com$,REJECT
-- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}minigame[0-9]*-normal-[a-z0-9-]+\.zijieapi\.com$,REJECT
+- DOMAIN-WILDCARD,api*-normal.fqnovel.com,DIRECT
+- DOMAIN-WILDCARD,api*-normal-*.fqnovel.com,DIRECT
+- DOMAIN,reading.snssdk.com,DIRECT
+- DOMAIN-WILDCARD,reading-*.snssdk.com,DIRECT
+- DOMAIN,ichannel.snssdk.com,DIRECT
+- DOMAIN,is.snssdk.com,DIRECT
+- DOMAIN,is-lq.snssdk.com,DIRECT
+- DOMAIN,i.snssdk.com,DIRECT
+- DOMAIN,i-lq.snssdk.com,DIRECT
+- DOMAIN,security.snssdk.com,DIRECT
+- DOMAIN,vas-lf-x.snssdk.com,DIRECT
+- DOMAIN,lf3-static.bytednsdoc.com,DIRECT
+- DOMAIN,lf3-reading.fqnovelstatic.com,DIRECT
+- DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,pglstatp-sdk-toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,i18n-pglstatp.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,pangle.io,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,pangle.cn,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,ad.pangolin.cn,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,csjplatform.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,byteadverts.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,sgsnssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,byteactivity.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,panplayable-toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,panplayable-toutiao-b.com,${args.fanqienovel_ad_policy}
+- DOMAIN,pangolin.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,pangolin-*.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,ad-union-sdk,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,praisewindow.ugsdk.cn,${args.fanqienovel_ad_policy}
+- DOMAIN,ad.toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN,ads.toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN,dsp.toutiao.com,${args.fanqienovel_ad_policy}
+- DOMAIN,ad.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,ads.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,ads*-normal.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,ads*-normal-*.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,v*-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,v*-bd-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,v*-se-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,v*-se-sjy-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,-ad-sign.byteimg.com,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,-ad-sign.fqnovelpic.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,p*-luckycat*.byteimg.com,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,-ad.ecombdimg.com,${args.fanqienovel_ad_policy}
+- DOMAIN,lf-ad-ies.bytecdn.cn,${args.fanqienovel_ad_policy}
+- DOMAIN,sf3-ttcdn-tos.pstatp.com,${args.fanqienovel_ad_policy}
+- DOMAIN,lf-cdn-tos.bytescm.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,lf*-analytics.bytescm.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,chengzijianzhan.com,${args.fanqienovel_ad_policy}
+- DOMAIN,activity-ag.awemeughun.com,${args.fanqienovel_ad_policy}
+- DOMAIN,activity-zhendingtech.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,*-mgsdk-sign.dailygn.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN-KEYWORD,-mgsdk-sign.byteimg.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN-WILDCARD,minigame*-normal.zijieapi.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN-WILDCARD,minigame*-normal-*.zijieapi.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN-WILDCARD,p*-developer*.bytemaimg.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN,content-open.douyin.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,webcast*-open.douyin.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,webcast*-open-*.douyin.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,frontier*-toutiao-*.fqnovel.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,toutiaocloud.com,${args.fanqienovel_ad_policy}
+- DOMAIN-SUFFIX,toutiaocloud.net,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,*applog.fqnovel.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,*applog-*.fqnovel.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,mon*-misc.fqnovel.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,mon*-misc-*.fqnovel.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,abtest*-misc.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,abtest*-misc-*.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,mssdk.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,mssdk*-normal-*.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,mssdk-bu.bytedance.com,${args.fanqienovel_ad_policy}
+- DOMAIN,mssdk.volces.com,${args.fanqienovel_ad_policy}
+- DOMAIN,apmplus.volces.com,${args.fanqienovel_ad_policy}
+- DOMAIN,toblog.volceapplog.com,${args.fanqienovel_ad_policy}
+- DOMAIN,feedback-c.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,timon.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,mon.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,log.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN-KEYWORD,applog.zijieapi.com,${args.fanqienovel_ad_policy}
+- DOMAIN,mon.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN,log.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN,extlog.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN,bds.snssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN,toblog.ctobsnssdk.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,*-misc-lf.amemv.com,${args.fanqienovel_ad_policy}
+- DOMAIN-WILDCARD,*-applog-*.amemv.com,${args.fanqienovel_ad_policy}
 - DOMAIN,ad.3.cn,REJECT,pre-matching
 - DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
 - DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
