@@ -35,6 +35,16 @@ arguments:
     title: DiDi · 过滤个人页福利推广
     default: true
     description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  fanqienovel_block_mgsdk:
+    type: select
+    title: FanqieNovel · 拦截小游戏试玩
+    description: 可能影响字节系应用内的小游戏和试玩奖励。如需使用，请关闭本项。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启
+    - value: a^
+      label: 关闭，按原分流处理
   meituan_filter_hot:
     type: switch
     title: Meituan · 过滤搜索热词
@@ -95,6 +105,10 @@ rules:
 - DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,pre-matching
 - DOMAIN-REGEX,^ads[0-9]+-normal-(hl|lf|lq)\.zijieapi\.com$,REJECT
 - DOMAIN-REGEX,^v[0-9]+(-[a-z0-9]+)*-reading-ad\.qznovelvod\.com$,REJECT
+- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.dailygn\.com$,REJECT
+- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}[a-z0-9-]+-mgsdk-sign\.byteimg\.com$,REJECT
+- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}minigame[0-9]*-normal\.zijieapi\.com$,REJECT
+- DOMAIN-REGEX,${args.fanqienovel_block_mgsdk}minigame[0-9]*-normal-[a-z0-9-]+\.zijieapi\.com$,REJECT
 - DOMAIN,ad.3.cn,REJECT,pre-matching
 - DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
 - DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
