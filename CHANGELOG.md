@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · ByteDance 1.1.1
+
+针对番茄小说翻页视频，仅拦截 `v5-ex-novelapp.fqnovelvod.com` 和 `v5-se-ex-mc-novelapp.fqnovelvod.com`，沿用广告拦截方式。临时测试时短剧正常，未观察到这两个域名的新请求，广告来源仍待确认。
+
 ## 2026-12-26 · ByteDance 1.1.0
 
 移除 13 条强制直连，合并重复贴片规则，移除 zlink.ugsdk.cn 的解密与路径过滤。抖音保留 3 个解密主机和 1 条广告路径过滤。去广告复写不指定网络出口。is.snssdk.com 和 zlink.ugsdk.cn 是否被拦截由主配置决定。

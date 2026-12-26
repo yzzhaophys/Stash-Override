@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/ByteDance.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '1.1.0'
+version: '1.1.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -107,6 +107,8 @@ rules:
   - 'DOMAIN-WILDCARD,ads*-normal.zijieapi.com,${args.ad_policy}'
   - 'DOMAIN-WILDCARD,ads*-normal-*.zijieapi.com,${args.ad_policy}'
 
+  - 'DOMAIN,v5-ex-novelapp.fqnovelvod.com,${args.ad_policy}'
+  - 'DOMAIN,v5-se-ex-mc-novelapp.fqnovelvod.com,${args.ad_policy}'
   - 'DOMAIN-WILDCARD,v*-reading-ad.qznovelvod.com,${args.ad_policy}'
   - 'DOMAIN-KEYWORD,-ad-sign.byteimg.com,${args.ad_policy}'
   - 'DOMAIN-KEYWORD,-ad-sign.fqnovelpic.com,${args.ad_policy}'
