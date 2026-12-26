@@ -6,7 +6,7 @@ openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlo
 desc: 25 款应用去广告，涉及 59 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
-arguments-version: 2
+arguments-version: 1
 arguments:
   amap_filter_search_hints:
     type: switch

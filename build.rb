@@ -10,6 +10,7 @@ files.each do |path|
   raise name unless name==a['name'] && name.match?(/\A[a-zA-Z0-9]+\z/)
   unknown=a.keys-%w[name desc author icon homepage openUrl category date version arguments arguments-version rules http script-providers]
   raise unknown.inspect unless unknown.empty?
+  raise "#{name} unsupported arguments-version" if (a.key?('arguments') || a.key?('arguments-version')) && a['arguments-version'] != 1
   rename={}
   a.fetch('arguments',{}).each do |k,v|
     id=name.downcase+'_'+k
@@ -38,8 +39,9 @@ rules.uniq!
 raise 'Rule conflict' unless rules.map{|x|x.split(',')[0,2]}.uniq.size==rules.size
 http.each_value(&:uniq!)
 raise 'Unexpected MitM' if http['mitm'].any?{|x|x.include?('*')}
-data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 款应用去广告，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>2,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
+data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 款应用去广告，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>1,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
 out="# Original Author: your98k\n# Maintainer: yzzhao\n"+YAML.dump(data,line_width:-1).sub(/\A---\n/,'')
+raise 'Unsupported collection arguments-version' unless data['arguments-version']==1
 raise 'Serialization' unless YAML.safe_load(out)==data
 raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sort==args.keys.sort
 File.write('Collection/AdBlock.stoverride',out)

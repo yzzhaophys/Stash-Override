@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · 番茄小说 2.0.1
+
+修复番茄单份和去广告合集的参数表单，恢复 Stash 支持的 arguments-version 1。规则保持不变。从 1.5.0 升级如提示补充参数，请重新选择小游戏拦截方式并保存。
+
 ## 2026-12-26 · 番茄小说 2.0.0
 
 以 [Rule-Hub DragonRead 2.0.0](https://github.com/your98k/Rule-Hub/blob/883c408797fa3bd6bc219bea29c39236537491b4/Stash/DragonRead.stoverride) 为基础，移除两条 HTTPDNS 规则。单份保留 13 条直连、72 条广告及埋点策略、5 条小游戏策略。覆盖原有红果共享广告域名，不增加解密、脚本、QUIC 或 IPv6 策略。

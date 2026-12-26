@@ -6,13 +6,13 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/FanqieNovel.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '2.0.0'
+version: '2.0.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub/Stash/DragonRead.stoverride @ 883c4087
-arguments-version: 2
+arguments-version: 1
 arguments:
   ad_policy:
     type: select
