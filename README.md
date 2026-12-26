@@ -2,7 +2,7 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 24 份复写，启用后涉及 58 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 24 份复写，启用后涉及 62 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
@@ -48,6 +48,10 @@ General 和 ByteDance 的 HTTPDNS 策略分别选择 REJECT（默认）或 REJEC
 | [航旅纵横](Override/Umetrip.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Umetrip.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Umetrip.stoverride) |
 | [微博](Override/Weibo.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) |
 | [知乎](Override/Zhihu.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) |
+
+## 开屏过滤
+
+更新拼多多、京东、中国移动或合集后，请确认愿意解密新增的四个主机中相应的部分。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，新增的移动接口只匹配 getAdverList。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
 
 ## 应用专项网络开关
 

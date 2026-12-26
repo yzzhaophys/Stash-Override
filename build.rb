@@ -94,3 +94,4 @@ File.write('Collection/AdBlock.stoverride',out)
 puts [files.size,rules.size,args.size,providers.size,http.transform_values(&:size)].inspect
 require_relative 'test_bytedance'
 require_relative 'test_app_filters'
+require_relative 'test_splash'

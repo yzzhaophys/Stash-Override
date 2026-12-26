@@ -4,7 +4,7 @@
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
-desc: 24 份去广告复写，涉及 58 个 HTTPS 解密主机。勿与单份重复启用。
+desc: 24 份去广告复写，涉及 62 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
 arguments-version: 1
@@ -524,6 +524,7 @@ http:
   - api5-normal-lq.amemv.com
   - ad.mcloud.139.com
   - app.10086.cn
+  - client.app.coc.10086.cn
   - api.xiaoyuzhoufm.com
   - m.ctrip.com
   - ma-adx.ctrip.com
@@ -536,9 +537,12 @@ http:
   - acs.m.goofish.com
   - g-acs.m.goofish.com
   - m.360buyimg.com
+  - storage.360buyimg.com
   - mop.meituan.com
   - apimobile.meituan.com
   - interface.music.163.com
+  - api.pinduoduo.com
+  - api.yangkeduo.com
   - ad.12306.cn
   - edith.xiaohongshu.com
   - edith.rnote.com
@@ -587,7 +591,7 @@ http:
   - match: "^https://(?:aweme\\.snssdk\\.com|api5-normal-(?:m|lq)\\.amemv\\.com)/api/ad/"
     status-code: 404
     base64: ''
-  - match: "^https://app\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"
+  - match: "^https?://(?:client\\.app\\.coc|app)\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -622,27 +626,50 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "^https://m\\.360buyimg\\.com/mobilecms/s1125x2436_jfs(?:/|\\?|$)"
+  - match: "^https://m\\.360buyimg\\.com/mobilecms/s(?:720x1280|1080x1920|1080x2340|1080x2400|1125x2436|1170x2532|1179x2556|1206x2622|1242x2208|1242x2688|1284x2778|1290x2796|1320x2868)_jfs(?:/|\\?|$)"
     status-code: 200
     headers:
       Content-Type: image/gif
     base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://storage\\.360buyimg\\.com/material-video/video/[^?#]+"
+    status-code: 404
+    base64: ''
   - match: "^https://interface\\.music\\.163\\.com/(?:api|eapi|weapi|xapi|xeapi)/ad(?:/|\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "^https://www\\.(?:xiaohongshu|rnote)\\.com/api/(?:marketing/box/trigger|sns/v\\d+/ads/resource)(?:/?(?:\\?|$))"
+  - match: "^https://api\\.(?:pinduoduo|yangkeduo)\\.com/api/cappuccino/splash/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "^https://gw\\.alicdn\\.com/imgextra/i\\d+/[^/?]+_!!\\d+-\\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\\.(?:jpg|png|jpeg)_[^/?]+\\.webp(?:\\?|$)"
+  - match: "^https://edith\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/system_service/splash_async_optimization/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"成功","data":{"ads_id":"-1","track_id":"","request_id":"","track_url":""}}'
+  - match: "^https://(?:edith|www)\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/ads/resource/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"成功","data":[]}'
+  - match: "^https://edith\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/system_service/splash/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"","data":[]}'
+  - match: "^https://www\\.(?:xiaohongshu|rnote)\\.com/api/marketing/box/trigger(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https?://gw\\.alicdn\\.com/imgextra/i\\d+/[^/?]+_!!\\d+-\\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\\.(?:jpg|png|jpeg)_[^/?]+\\.webp(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: image/gif
     base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
-  - match: "^https://heic\\.alicdn\\.com/imgextra/i\\d+/(?:\\d+/)?[\\w!]+-\\d-(?:octopus|tps)-(?:1080-1920|1125-2436|1242-2208)\\.(?:jpg|png)_\\d+x\\d+q\\d+[^/?]*\\.heic(?:\\?|$)"
+  - match: "^https://heic\\.alicdn\\.com/imgextra/i\\d+/(?:\\d+/)?[\\w!]+-\\d+-(?:octopus|tps)-(?:720-1280|1080-1920|1080-2340|1080-2400|1125-1602|1125-2436|1242-2208)\\.(?:jpg|png)_\\d+x\\d+q\\d+[^/?]*\\.heic(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: image/gif
@@ -707,12 +734,12 @@ http:
   - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - ^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.meituan_filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.meituan_filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw
-  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config(?:/?(?:\?|$)) response-jq if (try ((.data.ads_groups | type) == "array") catch false) then .data.ads_groups |= map(if type == "object" and (.ads | type) == "array" then .ads = [] else . end) else . end
+  - ^https://(?:edith|www|rec)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config/?(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if (.ads_groups? | type) == "array" then .ads_groups = [] else . end) | (if (.bidding_ads? | type) == "array" then .bidding_ads = [] else . end) | (if (.splash_groups? | type) == "array" then .splash_groups = [] else . end) | (if has("per_day_max_show") then .per_day_max_show = 0 else . end)) else . end
   - ^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
   - ^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
   - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end
   - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end
-  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.splash.ads | type) == "array" then .data.splash.ads = [] else . end) catch $raw
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq if type == "object" and (.data? | type) == "object" then del(.data.splash) else . end
   - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'
   - '^https://m?api\.weibo\.(?:cn|com)/\d+/(?:statuses/(?:unread_hot_timeline|container_timeline(?:_hot|_topic)?)|flowlist)(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.statuses | type) == "array" then .statuses |= map(select((try (ad) catch false) != true)) else . end | if (.items | type) == "array" then .items |= map(select((try ((.data | ad) or (.status | ad)) catch false) != true)) else . end) catch $raw'
   - ^https://weibointl\.api\.weibo\.(?:cn|com)/portal\.php\?(?:[^#&]*&)*a=get_coopen_ads(?:&|$) response-jq . as $raw | try (if (.data|type)=="object" and (.data.display_ad|type)=="number" then .data.display_ad=1 else . end) catch $raw

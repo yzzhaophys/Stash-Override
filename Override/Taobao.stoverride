@@ -5,8 +5,8 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Taobao.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.1.0'
+date: '2026-12-27'
+version: '1.2.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -21,12 +21,12 @@ http:
     - 'gw.alicdn.com'
 
   mock:
-    - match: '^https://gw\.alicdn\.com/imgextra/i\d+/[^/?]+_!!\d+-\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\.(?:jpg|png|jpeg)_[^/?]+\.webp(?:\?|$)'
+    - match: '^https?://gw\.alicdn\.com/imgextra/i\d+/[^/?]+_!!\d+-\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\.(?:jpg|png|jpeg)_[^/?]+\.webp(?:\?|$)'
       status-code: 200
       headers:
         Content-Type: 'image/gif'
       base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    - match: '^https://heic\.alicdn\.com/imgextra/i\d+/(?:\d+/)?[\w!]+-\d-(?:octopus|tps)-(?:1080-1920|1125-2436|1242-2208)\.(?:jpg|png)_\d+x\d+q\d+[^/?]*\.heic(?:\?|$)'
+    - match: '^https://heic\.alicdn\.com/imgextra/i\d+/(?:\d+/)?[\w!]+-\d+-(?:octopus|tps)-(?:720-1280|1080-1920|1080-2340|1080-2400|1125-1602|1125-2436|1242-2208)\.(?:jpg|png)_\d+x\d+q\d+[^/?]*\.heic(?:\?|$)'
       status-code: 200
       headers:
         Content-Type: 'image/gif'
