@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · ByteDance 1.1.2
+
+共享资源拦截默认开启，覆盖 byteactivity.com 及其子域名、sf3-ttcdn-tos.pstatp.com 和 lf-cdn-tos.bytescm.com。保留关闭选项和两条 novelapp 精确拦截。旧订阅可能保留原选择。尚未确认这三条能消除阅读页底部的小游戏横幅。
+
 ## 2026-12-26 · ByteDance 1.1.1
 
 针对番茄小说翻页视频，仅拦截 `v5-ex-novelapp.fqnovelvod.com` 和 `v5-se-ex-mc-novelapp.fqnovelvod.com`，沿用广告拦截方式。临时测试时短剧正常，未观察到这两个域名的新请求，广告来源仍待确认。

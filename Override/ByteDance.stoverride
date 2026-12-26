@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/ByteDance.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '1.1.1'
+version: '1.1.2'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -61,13 +61,13 @@ arguments:
   shared_filter:
     type: select
     title: '共享资源拦截'
-    description: '包括活动页面及两个公共 CDN 主机，可能影响正常素材加载。 关闭后按主配置分流。'
-    default: 'a^'
+    description: '过滤字节活动域名和两个共享 CDN 主机。若活动页面或正常素材加载异常，可关闭并按主配置分流。'
+    default: '^'
     options:
-      - value: 'a^'
-        label: '关闭（默认）'
       - value: '^'
-        label: '开启'
+        label: '开启（默认）'
+      - value: 'a^'
+        label: '关闭'
   hongguo_extra:
     type: select
     title: '红果扩展拦截'

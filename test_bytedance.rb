@@ -16,6 +16,8 @@ paths=bd['http']['mock'].map{|m|Regexp.new(m['match'])}
   raise if paths.any?{|r|r.match?("https://#{p.sub('/ad/','/user/')}")}
 end
 opts=bd.fetch('arguments')
+raise unless opts.fetch('shared_filter').fetch('default')=='^'
+raise unless bd['rules'].count{|r|r.include?('args.shared_filter')}==3
 choices=opts.map do |k,v|
   key=(%w[ad_policy].include?(k) ? 'fanqienovel_' : 'bytedance_')+k
   raise unless all['arguments'].fetch(key).reject{|x,_|x=='title'}==v.reject{|x,_|x=='title'}
@@ -49,8 +51,8 @@ choices.first.product(*choices.drop(1)).each do |row|
   }
   %w[mon11-misc-lq.fqnovel.com mssdk.zijieapi.com a.toutiaocloud.com applog.zijieapi.com].each{|h|tests[h]=params['log_filter']=='^' ? params['log_policy'] : nil}
   %w[minigame3-normal.zijieapi.com minigame4-normal-hl.zijieapi.com p3-mgsdk-sign.dailygn.com p6-mgsdk-sign.byteimg.com p3-developer.bytemaimg.com].each{|h|tests[h]=params['game_filter']=='^' ? 'REJECT,pre-matching' : nil}
-  %w[byteactivity.com a.byteactivity.com sf3-ttcdn-tos.pstatp.com lf-cdn-tos.bytescm.com].each{|h|tests[h]=params['shared_filter']=='^' ? params['ad_policy'] : nil}
-  %w[api3-normal.fqnovel.com reading.snssdk.com reading-lq.snssdk.com ichannel.snssdk.com is.snssdk.com is-lq.snssdk.com i.snssdk.com i-lq.snssdk.com security.snssdk.com vas-lf-x.snssdk.com lf3-static.bytednsdoc.com lf3-reading.fqnovelstatic.com zlink.ugsdk.cn otherbyteactivity.com].each{|h|tests[h]=nil}
+  %w[byteactivity.com a.byteactivity.com a.b.byteactivity.com sf3-ttcdn-tos.pstatp.com lf-cdn-tos.bytescm.com].each{|h|tests[h]=params['shared_filter']=='^' ? params['ad_policy'] : nil}
+  %w[api3-normal.fqnovel.com reading.snssdk.com reading-lq.snssdk.com ichannel.snssdk.com is.snssdk.com is-lq.snssdk.com i.snssdk.com i-lq.snssdk.com security.snssdk.com vas-lf-x.snssdk.com lf3-static.bytednsdoc.com lf3-reading.fqnovelstatic.com zlink.ugsdk.cn otherbyteactivity.com lf1-cdn-tos.bytescm.com sub.sf3-ttcdn-tos.pstatp.com].each{|h|tests[h]=nil}
   %w[hongguoapp.com cdn.hongguosdk.com].each{|h|tests[h]=params['hongguo_extra']=='^' ? params['ad_policy'] : nil}
   %w[v5-ex-reading-video.fqnovelvod.com v5-se-ex-mc-reading-video.fqnovelvod.com v3-ex-novelapp.fqnovelvod.com cdn.v5-ex-novelapp.fqnovelvod.com v5-ex-novelapp.fqnovelvod.com.invalid otherhongguoapp.com hongguoapp.com.invalid dig.bdurl.net dig.zjurl.cn p6-novel.byteimg.com v5-reading-video.qznovelvod.com].concat(bd['http']['mitm']).each{|h|tests[h]=nil}
   tests.each do |host,expected|

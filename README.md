@@ -45,11 +45,11 @@
 | [微博](Override/Weibo.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) |
 | [知乎](Override/Zhihu.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) |
 
-## 2026-12-26 · ByteDance 1.1.1
+## 2026-12-26 · ByteDance 1.1.2
 
 移除 13 条强制直连，合并重复贴片规则，移除 zlink.ugsdk.cn 的解密与路径过滤。抖音保留 3 个解密主机和 1 条广告路径过滤。去广告复写不指定网络出口。is.snssdk.com 和 zlink.ugsdk.cn 是否被拦截由主配置决定。
 
-小游戏、埋点过滤默认开启，共享资源、红果扩展默认关闭。关闭某组后，该组不再匹配。旧版小游戏直连选项已移除，曾选择放行的用户请在更新后关闭「拦截小游戏试玩」。
+共享资源、小游戏和埋点过滤默认开启，红果扩展默认关闭。旧订阅更新后请核对「共享资源拦截」，设备可能保留此前的关闭选择。关闭某组后，该组不再匹配。旧版小游戏直连选项已移除，曾选择放行的用户请在更新后关闭「拦截小游戏试玩」。
 
 原抖音、番茄小说和红果短剧合并为 ByteDance。使用单份时，请先停用 Douyin 和 FanqieNovel，再安装 ByteDance 并检查参数。旧地址保留原版，不会自动迁移。使用 AdBlock 合集时只需更新合集。
 
@@ -57,7 +57,7 @@
 
 应用复写只负责广告和可选的推广、埋点过滤。主配置管理直连、代理和出口选择，通用策略管理 IPv6、QUIC、HTTPDNS 等网络行为。此规范适用于在用单份和合集，系统复写单独维护。
 
-1. **同步上游**。保留原件，逐项对照上游、现用单份和主配置。只合并过滤逻辑，剔除强制直连、代理指定、IP 分流及协议控制。发现通用策略缺口时单独记录。域名含有 quic 等字样时，按实际用途判断。
+1. **同步上游**。保留原件，逐项对照上游、现用单份和主配置。只合并过滤逻辑，剔除强制直连、代理指定、IP 分流及协议控制。发现通用策略缺口时单独记录。域名含有 quic 等字样时，按实际用途判断。上游明确用于拦截广告的拒绝规则，未实测误伤时默认继承，不因推测删减。共享资源可保留关闭选项。确认误伤后收窄范围并记录复现条件。保留已审查的私人增量，继续排除网络策略。
 2. **检查开关**。关闭过滤后，该组规则不再匹配，让请求继续按主配置处理。不得用 DIRECT、代理组或脚本代替关闭。主配置仍可能拒绝该请求。
 3. **验证更新**。检查上下游规则冲突、共享域名、解密范围及每个参数的可选值。分别测试广告命中、正常业务和关闭后的回退。记录未实测项。旧订阅兼容文件不进入合集。
 4. **同步发布**。运行 `ruby build.rb` 检查在用单份并重新生成合集，核对差异后同步发布。记录版本、覆盖变化、误伤风险和参数迁移提示。
