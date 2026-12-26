@@ -6,7 +6,7 @@ icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/System/General.stoverride
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.0.1'
 
 log-level: error #!replace
 dns:
@@ -27,14 +27,14 @@ arguments:
       label: REJECT-DROP 静默丢弃
   ipv6_range:
     type: select
-    title: 放行 IPv6
+    title: 拦截 IPv6
     description: 替换 R-ipv6-all。需要主配置引用该规则集。其他专项拒绝仍有效。
     default: "::/0"
     options:
     - value: "::/0"
-      label: 关闭，全局拒绝
+      label: 开启，全局拒绝（默认）
     - value: 2001:db8::1/128
-      label: 开启，按原规则分流
+      label: 关闭，按原规则分流
   stun_filter:
     type: select
     title: 拦截 STUN
