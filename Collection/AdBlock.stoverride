@@ -3,7 +3,7 @@
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
-desc: 24 份去广告复写，涉及 59 个 HTTPS 解密主机。勿与单份重复启用。
+desc: 24 份去广告复写，涉及 58 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
 arguments-version: 1
@@ -40,16 +40,36 @@ arguments:
       label: 常规拒绝（兼容性更好）
     - value: REJECT-DROP
       label: 静默丢弃
-  fanqienovel_block_mgsdk:
+  bytedance_log_filter:
     type: select
-    title: ByteDance · 拦截小游戏试玩广告包
-    description: 阻断后台动辄数十 MB 的字节小游戏试玩广告资源包（*-mgsdk-sign.dailygn.com / byteimg.com）及小游戏广告位，可显著省流量并提升加载速度；若需游玩内置小游戏请选直连放行。
-    default: REJECT,pre-matching
+    title: ByteDance · 启用埋点过滤
+    description: 含日志、实验和反馈接口。 关闭后按主配置分流。
+    default: "^"
     options:
-    - value: REJECT,pre-matching
-      label: 拦截（推荐，省流量提速）
-    - value: DIRECT
-      label: 直连放行（玩内置小游戏时选）
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  bytedance_game_filter:
+    type: select
+    title: ByteDance · 拦截小游戏试玩
+    description: 含试玩资源及小游戏接口，可能影响内置小游戏。 关闭后按主配置分流。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  bytedance_shared_filter:
+    type: select
+    title: ByteDance · 共享资源拦截
+    description: 包括活动页面及两个公共 CDN 主机，可能影响正常素材加载。 关闭后按主配置分流。
+    default: a^
+    options:
+    - value: a^
+      label: 关闭（默认）
+    - value: "^"
+      label: 开启
   bytedance_hongguo_extra:
     type: select
     title: ByteDance · 红果扩展拦截
@@ -117,19 +137,6 @@ arguments:
       label: 立即拒绝
 rules:
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
-- DOMAIN-WILDCARD,api*-normal.fqnovel.com,DIRECT
-- DOMAIN-WILDCARD,api*-normal-*.fqnovel.com,DIRECT
-- DOMAIN,reading.snssdk.com,DIRECT
-- DOMAIN-WILDCARD,reading-*.snssdk.com,DIRECT
-- DOMAIN,ichannel.snssdk.com,DIRECT
-- DOMAIN,is.snssdk.com,DIRECT
-- DOMAIN,is-lq.snssdk.com,DIRECT
-- DOMAIN,i.snssdk.com,DIRECT
-- DOMAIN,i-lq.snssdk.com,DIRECT
-- DOMAIN,security.snssdk.com,DIRECT
-- DOMAIN,vas-lf-x.snssdk.com,DIRECT
-- DOMAIN,lf3-static.bytednsdoc.com,DIRECT
-- DOMAIN,lf3-reading.fqnovelstatic.com,DIRECT
 - DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}
@@ -142,7 +149,7 @@ rules:
 - DOMAIN-SUFFIX,csjplatform.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,byteadverts.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,sgsnssdk.com,${args.fanqienovel_ad_policy}
-- DOMAIN-SUFFIX,byteactivity.com,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_shared_filter}([a-z0-9-]+\.)*byteactivity\.com$,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,panplayable-toutiao.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,panplayable-toutiao-b.com,${args.fanqienovel_ad_policy}
 - DOMAIN,pangolin.snssdk.com,${args.fanqienovel_ad_policy}
@@ -157,57 +164,54 @@ rules:
 - DOMAIN-WILDCARD,ads*-normal.zijieapi.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,ads*-normal-*.zijieapi.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,v*-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
-- DOMAIN-WILDCARD,v*-bd-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
-- DOMAIN-WILDCARD,v*-se-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
-- DOMAIN-WILDCARD,v*-se-sjy-daily-reading-ad.qznovelvod.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,-ad-sign.byteimg.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,-ad-sign.fqnovelpic.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,p*-luckycat*.byteimg.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,-ad.ecombdimg.com,${args.fanqienovel_ad_policy}
 - DOMAIN,lf-ad-ies.bytecdn.cn,${args.fanqienovel_ad_policy}
-- DOMAIN,sf3-ttcdn-tos.pstatp.com,${args.fanqienovel_ad_policy}
-- DOMAIN,lf-cdn-tos.bytescm.com,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_shared_filter}sf3-ttcdn-tos\.pstatp\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_shared_filter}lf-cdn-tos\.bytescm\.com$,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,lf*-analytics.bytescm.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,chengzijianzhan.com,${args.fanqienovel_ad_policy}
 - DOMAIN,activity-ag.awemeughun.com,${args.fanqienovel_ad_policy}
 - DOMAIN,activity-zhendingtech.com,${args.fanqienovel_ad_policy}
-- DOMAIN-WILDCARD,*-mgsdk-sign.dailygn.com,${args.fanqienovel_block_mgsdk}
-- DOMAIN-KEYWORD,-mgsdk-sign.byteimg.com,${args.fanqienovel_block_mgsdk}
-- DOMAIN-WILDCARD,minigame*-normal.zijieapi.com,${args.fanqienovel_block_mgsdk}
-- DOMAIN-WILDCARD,minigame*-normal-*.zijieapi.com,${args.fanqienovel_block_mgsdk}
-- DOMAIN-WILDCARD,p*-developer*.bytemaimg.com,${args.fanqienovel_block_mgsdk}
+- DOMAIN-REGEX,${args.bytedance_game_filter}[^.]*-mgsdk-sign\.dailygn\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_game_filter}.*-mgsdk-sign\.byteimg\.com.*$,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_game_filter}minigame[^.]*-normal\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_game_filter}minigame[^.]*-normal-[^.]*\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_game_filter}p[^.]*-developer[^.]*\.bytemaimg\.com$,REJECT,pre-matching
 - DOMAIN,content-open.douyin.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,webcast*-open.douyin.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,webcast*-open-*.douyin.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,frontier*-toutiao-*.fqnovel.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,hongguo.ad,${args.fanqienovel_ad_policy}
 - DOMAIN-REGEX,${args.bytedance_hongguo_extra}([a-z0-9-]+\.)*hongguo(app|sdk)\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-SUFFIX,toutiaocloud.com,${args.bytedance_log_policy}
-- DOMAIN-SUFFIX,toutiaocloud.net,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,*applog.fqnovel.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,*applog-*.fqnovel.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,mon*-misc.fqnovel.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,mon*-misc-*.fqnovel.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,abtest*-misc.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,abtest*-misc-*.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,mssdk.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,mssdk*-normal-*.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,mssdk-bu.bytedance.com,${args.bytedance_log_policy}
-- DOMAIN,mssdk.volces.com,${args.bytedance_log_policy}
-- DOMAIN,apmplus.volces.com,${args.bytedance_log_policy}
-- DOMAIN,toblog.volceapplog.com,${args.bytedance_log_policy}
-- DOMAIN,feedback-c.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,timon.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,mon.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,log.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN-KEYWORD,applog.zijieapi.com,${args.bytedance_log_policy}
-- DOMAIN,mon.snssdk.com,${args.bytedance_log_policy}
-- DOMAIN,log.snssdk.com,${args.bytedance_log_policy}
-- DOMAIN,extlog.snssdk.com,${args.bytedance_log_policy}
-- DOMAIN,bds.snssdk.com,${args.bytedance_log_policy}
-- DOMAIN,toblog.ctobsnssdk.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,*-misc-lf.amemv.com,${args.bytedance_log_policy}
-- DOMAIN-WILDCARD,*-applog-*.amemv.com,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*toutiaocloud\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*toutiaocloud\.net$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*applog\.fqnovel\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*applog-[^.]*\.fqnovel\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mon[^.]*-misc\.fqnovel\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mon[^.]*-misc-[^.]*\.fqnovel\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}abtest[^.]*-misc\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}abtest[^.]*-misc-[^.]*\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk[^.]*-normal-[^.]*\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk-bu\.bytedance\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk\.volces\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}apmplus\.volces\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}toblog\.volceapplog\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}feedback-c\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}timon\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mon\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}log\.zijieapi\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}.*applog\.zijieapi\.com.*$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}mon\.snssdk\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}log\.snssdk\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}extlog\.snssdk\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}bds\.snssdk\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}toblog\.ctobsnssdk\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-misc-lf\.amemv\.com$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-applog-[^.]*\.amemv\.com$,${args.bytedance_log_policy}
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
@@ -276,7 +280,6 @@ http:
   - aweme.snssdk.com
   - api5-normal-m.amemv.com
   - api5-normal-lq.amemv.com
-  - zlink.ugsdk.cn
   - ad.mcloud.139.com
   - app.10086.cn
   - api.xiaoyuzhoufm.com
@@ -340,9 +343,6 @@ http:
       Content-Type: application/json; charset=utf-8
     text: '{"code":-404,"message":"-404","ttl":1,"data":null}'
   - match: "^https://(?:aweme\\.snssdk\\.com|api5-normal-(?:m|lq)\\.amemv\\.com)/api/ad/"
-    status-code: 404
-    base64: ''
-  - match: "^https://zlink\\.ugsdk\\.cn/ad/"
     status-code: 404
     base64: ''
   - match: "^https://app\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"

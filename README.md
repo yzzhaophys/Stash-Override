@@ -2,7 +2,7 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 24 份复写，启用后涉及 59 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 24 份复写，启用后涉及 58 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
@@ -45,11 +45,13 @@
 | [微博](Override/Weibo.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) |
 | [知乎](Override/Zhihu.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) |
 
-## 2026-12-26 · ByteDance 1.0.0
+## 2026-12-26 · ByteDance 1.1.0
+
+移除 13 条强制直连，合并重复贴片规则，移除 zlink.ugsdk.cn 的解密与路径过滤。抖音保留 3 个解密主机和 1 条广告路径过滤。去广告复写不指定网络出口。is.snssdk.com 和 zlink.ugsdk.cn 是否被拦截由主配置决定。
+
+小游戏、埋点过滤默认开启，共享资源、红果扩展默认关闭。关闭某组后，该组不再匹配。旧版小游戏直连选项已移除，曾选择放行的用户请在更新后关闭「拦截小游戏试玩」。
 
 原抖音、番茄小说和红果短剧合并为 ByteDance。使用单份时，请先停用 Douyin 和 FanqieNovel，再安装 ByteDance 并检查参数。旧地址保留原版，不会自动迁移。使用 AdBlock 合集时只需更新合集。
-
-保留抖音 4 个解密主机和 2 条广告路径过滤，zlink 仅处理 /ad/。广告与埋点分开设置。红果扩展拦截默认关闭，开启后可能影响登录及播放。未引入额外脚本或网络策略。
 
 ## 维护
 

@@ -16,7 +16,7 @@ files.each do |path|
   a.fetch('arguments',{}).each do |k,v|
     id=name.downcase+'_'+k
     # Retain saved collection choices across the consolidation.
-    id='fanqienovel_'+k if name=='ByteDance' && %w[ad_policy block_mgsdk].include?(k)
+    id='fanqienovel_'+k if name=='ByteDance' && k=='ad_policy'
     raise id if args.key?(id)
     rename[k]=id
     args[id]=v.merge('title'=>name+' · '+v.fetch('title'))
@@ -34,7 +34,7 @@ files.each do |path|
     (http[k]||=[]).concat(rewrite.call(v))
   end
 end
-raise 'zlink must remain path-only' if rules.any?{|r|r.split(',')[1]=='zlink.ugsdk.cn'}
+raise 'zlink belongs to the main configuration' if rules.any?{|r|r.split(',')[1]=='zlink.ugsdk.cn'}
 rules.uniq!
 raise 'Rule conflict' unless rules.map{|x|x.split(',')[0,2]}.uniq.size==rules.size
 http.each_value(&:uniq!)
