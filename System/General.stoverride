@@ -6,7 +6,7 @@ icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/System/General.stoverride
 date: '2026-12-26'
-version: '1.1.0'
+version: '1.1.1'
 
 log-level: error #!replace
 dns:
@@ -24,7 +24,7 @@ rules:
   # HTTPDNS
   - DOMAIN,dig.bdurl.net,REJECT,pre-matching
   - DOMAIN,dig.zjurl.cn,REJECT,pre-matching
-  - RULE-SET,R-httpdns-cn,REJECT-DROP,pre-matching
+  - RULE-SET,R-httpdns-cn,REJECT,pre-matching
 
   # PCDN
   - RULE-SET,R-pcdn,REJECT

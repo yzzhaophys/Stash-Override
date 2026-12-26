@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · General 1.1.1
+
+将 R-httpdns-cn 改为 REJECT，保留 pre-matching。两条字节 HTTPDNS 规则原本已使用 REJECT。
+
 ## 2026-12-26 · General 1.1.0
 
 保留 HTTPDNS 提前拒绝，增加日志等级、腾讯与阿里 DoH、STUN、UDP 443、PCDN 和通用拒绝规则。更新将替换默认 DNS 服务器列表。未改动 IPv6、局域网直连和应用去广告复写。
