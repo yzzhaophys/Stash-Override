@@ -7,7 +7,7 @@ all=load_override('Collection/AdBlock.stoverride')
 raise unless bd['arguments-version']==1 && !bd.key?('script-providers')
 raise unless bd['http'].keys.sort==%w[mitm mock] && bd['http']['mock'].size==1
 raise unless bd['http']['mitm'].sort==%w[api5-normal-lq.amemv.com api5-normal-m.amemv.com aweme.snssdk.com]
-raise unless bd['rules'].size==77 && bd['rules'].grep(/reading-ad/).size==1
+raise unless bd['rules'].size==79 && bd['rules'].grep(/reading-ad/).size==1
 raise if all['http']['mitm'].include?('zlink.ugsdk.cn') || all['rules'].any?{|r|r.split(',')[2]=='DIRECT'}
 bd['http'].each{|k,v|v.each{|e|raise unless all['http'][k].count(e)==1}}
 paths=bd['http']['mock'].map{|m|Regexp.new(m['match'])}
@@ -18,6 +18,8 @@ end
 opts=bd.fetch('arguments')
 raise unless opts.fetch('shared_filter').fetch('default')=='^'
 raise unless bd['rules'].count{|r|r.include?('args.shared_filter')}==3
+raise unless opts.fetch('httpdns_filter').fetch('default')=='a^'
+raise unless bd['rules'].count{|r|r.include?('args.httpdns_filter')}==2
 choices=opts.map do |k,v|
   key=(%w[ad_policy].include?(k) ? 'fanqienovel_' : 'bytedance_')+k
   raise unless all['arguments'].fetch(key).reject{|x,_|x=='title'}==v.reject{|x,_|x=='title'}
@@ -54,7 +56,8 @@ choices.first.product(*choices.drop(1)).each do |row|
   %w[byteactivity.com a.byteactivity.com a.b.byteactivity.com sf3-ttcdn-tos.pstatp.com lf-cdn-tos.bytescm.com].each{|h|tests[h]=params['shared_filter']=='^' ? params['ad_policy'] : nil}
   %w[api3-normal.fqnovel.com reading.snssdk.com reading-lq.snssdk.com ichannel.snssdk.com is.snssdk.com is-lq.snssdk.com i.snssdk.com i-lq.snssdk.com security.snssdk.com vas-lf-x.snssdk.com lf3-static.bytednsdoc.com lf3-reading.fqnovelstatic.com zlink.ugsdk.cn otherbyteactivity.com lf1-cdn-tos.bytescm.com sub.sf3-ttcdn-tos.pstatp.com].each{|h|tests[h]=nil}
   %w[hongguoapp.com cdn.hongguosdk.com].each{|h|tests[h]=params['hongguo_extra']=='^' ? params['ad_policy'] : nil}
-  %w[v5-ex-reading-video.fqnovelvod.com v5-se-ex-mc-reading-video.fqnovelvod.com v3-ex-novelapp.fqnovelvod.com cdn.v5-ex-novelapp.fqnovelvod.com v5-ex-novelapp.fqnovelvod.com.invalid otherhongguoapp.com hongguoapp.com.invalid dig.bdurl.net dig.zjurl.cn p6-novel.byteimg.com v5-reading-video.qznovelvod.com].concat(bd['http']['mitm']).each{|h|tests[h]=nil}
+  %w[v5-ex-reading-video.fqnovelvod.com v5-se-ex-mc-reading-video.fqnovelvod.com v3-ex-novelapp.fqnovelvod.com cdn.v5-ex-novelapp.fqnovelvod.com v5-ex-novelapp.fqnovelvod.com.invalid otherhongguoapp.com hongguoapp.com.invalid cdn.dig.bdurl.net dig.zjurl.cn.invalid digXbdurl.net bdurl.net zjurl.cn p6-novel.byteimg.com v5-reading-video.qznovelvod.com].concat(bd['http']['mitm']).each{|h|tests[h]=nil}
+  %w[dig.bdurl.net dig.zjurl.cn].each{|h|tests[h]=params['httpdns_filter']=='^' ? 'REJECT,pre-matching' : nil}
   tests.each do |host,expected|
     match=rules.find do |kind,pat,_|
       case kind

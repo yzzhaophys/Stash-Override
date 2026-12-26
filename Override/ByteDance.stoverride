@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/ByteDance.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '1.1.2'
+version: '1.2.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -68,6 +68,16 @@ arguments:
         label: '开启（默认）'
       - value: 'a^'
         label: '关闭'
+  httpdns_filter:
+    type: select
+    title: '拦截字节 HTTPDNS'
+    description: '仅提前拒绝 dig.bdurl.net 和 dig.zjurl.cn，可能影响共用这两个域名的其他应用。关闭后由主配置处理。'
+    default: 'a^'
+    options:
+      - value: 'a^'
+        label: '关闭（默认）'
+      - value: '^'
+        label: '开启'
   hongguo_extra:
     type: select
     title: '红果扩展拦截'
@@ -80,6 +90,9 @@ arguments:
         label: '开启'
 
 rules:
+  - 'DOMAIN-REGEX,${args.httpdns_filter}dig\.bdurl\.net$,REJECT,pre-matching'
+  - 'DOMAIN-REGEX,${args.httpdns_filter}dig\.zjurl\.cn$,REJECT,pre-matching'
+
   - 'DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.ad_policy}'
   - 'DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.ad_policy}'
   - 'DOMAIN-KEYWORD,pglstatp-toutiao,${args.ad_policy}'

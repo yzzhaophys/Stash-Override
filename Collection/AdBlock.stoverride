@@ -70,6 +70,16 @@ arguments:
       label: 开启（默认）
     - value: a^
       label: 关闭
+  bytedance_httpdns_filter:
+    type: select
+    title: ByteDance · 拦截字节 HTTPDNS
+    description: 仅提前拒绝 dig.bdurl.net 和 dig.zjurl.cn，可能影响共用这两个域名的其他应用。关闭后由主配置处理。
+    default: a^
+    options:
+    - value: a^
+      label: 关闭（默认）
+    - value: "^"
+      label: 开启
   bytedance_hongguo_extra:
     type: select
     title: ByteDance · 红果扩展拦截
@@ -137,6 +147,8 @@ arguments:
       label: 立即拒绝
 rules:
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_httpdns_filter}dig\.bdurl\.net$,REJECT,pre-matching
+- DOMAIN-REGEX,${args.bytedance_httpdns_filter}dig\.zjurl\.cn$,REJECT,pre-matching
 - DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}

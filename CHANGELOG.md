@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · ByteDance 1.2.0
+
+新增「拦截字节 HTTPDNS」，单份和合集默认关闭。开启后仅提前拒绝 dig.bdurl.net 和 dig.zjurl.cn。关闭后继续按主配置处理，不强制直连。尚未确认该开关对阅读页横幅的影响。
+
 ## 2026-12-26 · ByteDance 1.1.2
 
 共享资源拦截默认开启，覆盖 byteactivity.com 及其子域名、sf3-ttcdn-tos.pstatp.com 和 lf-cdn-tos.bytescm.com。保留关闭选项和两条 novelapp 精确拦截。旧订阅可能保留原选择。尚未确认这三条能消除阅读页底部的小游戏横幅。
