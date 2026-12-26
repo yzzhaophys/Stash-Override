@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · 恢复 IPv6-Fallback 1.0.0
+
+恢复原版独立复写及安装链接。启用后普通 IPv6 流量按主配置继续分流。
+
 ## 2026-12-26 · General 1.1.2
 
 移除两个字节 HTTPDNS 域名和 R-httpdns-cn 的 pre-matching，保留 REJECT。应用复写保持不变。
