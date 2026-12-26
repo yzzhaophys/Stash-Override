@@ -1,12 +1,12 @@
 name: 'ByteDance'
 desc: '抖音、番茄小说、红果短剧｜共享广告、引流、小游戏和埋点过滤。抖音路径过滤需要 MitM，仅 4 个主机。请停用旧单份和合集。'
 author: 'yzzhao'
-icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TikTok.png'
+icon: 'https://raw.githubusercontent.com/lobehub/lobe-icons/master/packages/static-png/light/bytedance-color.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/ByteDance.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '1.0.0'
+version: '1.0.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
