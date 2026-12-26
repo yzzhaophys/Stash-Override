@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26 · General 1.1.2
+
+移除两个字节 HTTPDNS 域名和 R-httpdns-cn 的 pre-matching，保留 REJECT。应用复写保持不变。
+
 ## 2026-12-26 · 移除 IPv6-Fallback
 
 删除独立的 IPv6 控制复写和安装入口。IPv6 由主配置管理。已安装的旧副本请在 Stash 中移除。General 和应用过滤规则保持不变。
