@@ -9,10 +9,30 @@ author: yzzhao
 category: 去广告
 arguments-version: 1
 arguments:
+  amap_quic_filter:
+    type: select
+    title: Amap · 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   amap_filter_search_hints:
     type: switch
     title: Amap · 过滤搜索热词
     default: false
+  bilibili_quic_filter:
+    type: select
+    title: Bilibili · 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   bilibili_filter_hot:
     type: switch
     title: Bilibili · 过滤搜索热搜
@@ -160,6 +180,50 @@ arguments:
     title: DiDi · 过滤个人页福利推广
     default: true
     description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  jd_httpdns_policy:
+    type: select
+    title: JD · 专属 HTTPDNS
+    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    options:
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: REJECT（默认）
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
+      label: REJECT-DROP
+    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: 跟随通用配置
+  jd_quic_filter:
+    type: select
+    title: JD · 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
+  meituan_httpdns_policy:
+    type: select
+    title: Meituan · 专属 HTTPDNS
+    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    options:
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: REJECT（默认）
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
+      label: REJECT-DROP
+    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: 跟随通用配置
+  meituan_quic_filter:
+    type: select
+    title: Meituan · 专属 QUIC
+    description: 拦截 mquic-*.meituan.com 的全部连接。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   meituan_filter_hot:
     type: switch
     title: Meituan · 过滤搜索热词
@@ -178,6 +242,28 @@ arguments:
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
+  rednote_httpdns_policy:
+    type: select
+    title: RedNote · 专属 HTTPDNS
+    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    options:
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: REJECT（默认）
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
+      label: REJECT-DROP
+    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: 跟随通用配置
+  rednote_quic_filter:
+    type: select
+    title: RedNote · 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   rednote_filter_hot:
     type: switch
     title: RedNote · 过滤热搜榜单
@@ -196,8 +282,28 @@ arguments:
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
+  weibo_quic_filter:
+    type: select
+    title: Weibo · 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
 rules:
+- AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilibili.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.net),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biligame.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.cn),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,hdslb.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,b23.tv),(PROTOCOL,QUIC)),REJECT
 - DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}
@@ -315,6 +421,17 @@ rules:
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
+- AND,((DOMAIN,dns.jd.com),(${args.jd_httpdns_policy}
+- AND,((DOMAIN,httpdns.jdcloud.com),(${args.jd_httpdns_policy}
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- DOMAIN-SUFFIX,jzt.jd.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,img-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.3.cn,REJECT,pre-matching
 - DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
 - DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
@@ -322,6 +439,13 @@ rules:
 - DOMAIN,dsp-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
 - DOMAIN,ad-logs.seeyouyima.com,REJECT,pre-matching
+- AND,((DOMAIN,httpdnsmultiapi.meituan.com),(${args.meituan_httpdns_policy}
+- AND,((DOMAIN,httpdnsmultiapivip.meituan.com),(${args.meituan_httpdns_policy}
+- AND,((DOMAIN,httpdns.meituan.com),(${args.meituan_httpdns_policy}
+- AND,((DOMAIN,httpdnsvip.meituan.com),(${args.meituan_httpdns_policy}
+- AND,((DOMAIN,dnspod.meituan.httpdns.qcloud.com),(${args.meituan_httpdns_policy}
+- AND,((DOMAIN,dnspod.meituan.httpdns.start.qcloud.com),(${args.meituan_httpdns_policy}
+- AND,((${args.meituan_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-WILDCARD,mquic-*.meituan.com)),REJECT
 - DOMAIN,iadmusicmat.music.126.net,REJECT,pre-matching
 - DOMAIN,iad.g.163.com,REJECT,pre-matching
 - DOMAIN,iadmat.nosdn.127.net,REJECT,pre-matching
@@ -341,6 +465,12 @@ rules:
 - DOMAIN,adcdn6.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,tmeadbak.y.qq.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,tmeadquic.y.qq.com,${args.qqmusic_domain_policy},pre-matching
+- AND,((DOMAIN,httpdns.xiaohongshu.com),(${args.rednote_httpdns_policy}
+- AND,((DOMAIN,httpdns.rnote.com),(${args.rednote_httpdns_policy}
+- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i1.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i2.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i3.xhscdn.com,${args.rednote_domain_policy},pre-matching
@@ -354,6 +484,18 @@ rules:
 - DOMAIN,t-ads.xiaohongshu.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
 - DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
+- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT
+- DOMAIN-SUFFIX,alitui.weibo.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,alitui.weibo.com.cn,REJECT,pre-matching
+- DOMAIN-SUFFIX,sax.sina.com.cn,REJECT,pre-matching
+- DOMAIN-SUFFIX,saxn.sina.com.cn,REJECT,pre-matching
+- DOMAIN-SUFFIX,saxs.sina.com.cn,REJECT,pre-matching
+- DOMAIN-SUFFIX,wax.weibo.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,wax.weibo.com.cn,REJECT,pre-matching
 - DOMAIN,dsp.edm.weibo.cn,REJECT,pre-matching
 - DOMAIN,promote.biz.weibo.cn,REJECT,pre-matching
 - DOMAIN,adstrategy.biz.weibo.com,REJECT,pre-matching

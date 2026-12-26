@@ -49,6 +49,12 @@ General 和 ByteDance 的 HTTPDNS 策略分别选择 REJECT（默认）或 REJEC
 | [微博](Override/Weibo.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) |
 | [知乎](Override/Zhihu.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) |
 
+## 应用专项网络开关
+
+京东、美团、小红书的专属 HTTPDNS 默认使用普通 REJECT，可选 REJECT-DROP 或「跟随通用配置」。跟随时仅跳过本组。若希望专项策略优先，请确认生效规则中应用位于 General 之前。
+
+高德、哔哩哔哩、京东、小红书、微博和美团的专属 QUIC 默认关闭。美团匹配 mquic-*.meituan.com 的全部连接，其他五款按域名限定协议或 UDP 443。关闭专项仍受 General 和 ByteDance 全局 UDP 443 规则影响。
+
 ## ByteDance 2.0.0
 
 ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/nethao/openwrt-shortdrama-adblock/blob/6323c40c88f8e8da84245f3ddd96fdf64e6595b8/rules/shortdrama-adblock.yaml) 和原版专项规则，保留 3 个 MitM 主机及抖音路径过滤。另保留 dig.zjurl.cn。单份和 AdBlock 二选一。

@@ -5,14 +5,36 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/RedNote.stoverride'
 category: '去广告'
-date: '2026-12-26'
-version: '1.4.1'
+date: '2026-12-27'
+version: '1.4.2'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 arguments-version: 1
 arguments:
+  httpdns_policy:
+    type: select
+    title: 专属 HTTPDNS
+    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    options:
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: REJECT（默认）
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
+      label: REJECT-DROP
+    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: 跟随通用配置
+  quic_filter:
+    type: select
+    title: 专属 QUIC
+    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   filter_hot:
     type: switch
     title: '过滤热搜榜单'
@@ -34,6 +56,12 @@ arguments:
         label: '立即拒绝'
 
 rules:
+  - 'AND,((DOMAIN,httpdns.xiaohongshu.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,httpdns.rnote.com),(${args.httpdns_policy}'
+  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
+  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
+  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
+  - 'DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-i1.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-i2.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-i3.xhscdn.com,${args.domain_policy},pre-matching'

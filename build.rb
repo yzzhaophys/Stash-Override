@@ -1,3 +1,4 @@
+require_relative 'app_filters'
 require_relative 'network_rules'
 require 'yaml'
 require 'json'
@@ -8,7 +9,9 @@ abort 'Missing ByteDance' unless files.include?('Override/ByteDance.stoverride')
 abort 'Empty Override directory' if files.empty?
 # Validate every routing action, including non-default select options.
 def check_filter_rules(app)
+  approved=approved_filters(app)
   app.fetch('rules',[]).each do |rule|
+    next if approved.include?(rule)
     if rule.start_with?('AND,')
       prefix={'ByteDance'=>'','AdBlock'=>'bytedance_'}.fetch(app['name'])
       original=rule.gsub('args.'+prefix,'args.')
@@ -47,8 +50,12 @@ files.each do |path|
   # Only reviewed upstream network filters may cross the application boundary.
   network_fields=a.select{|key,_| %w[arguments rules http script-providers].include?(key)}
   network_fields=network_fields.merge("rules"=>a["rules"]-shortdrama_rules).reject{|k,_|k=="arguments"} if name=="ByteDance"
+  if APP_DNS.key?(name)
+    network_fields['rules']=a['rules']-approved_filters(a)
+    network_fields['arguments']=a['arguments'].reject{|k,_|k=='httpdns_policy'}
+  end
   plain=network_fields.to_s.delete('\\').downcase
-  raise "#{name}: HTTPDNS is managed by the main profile" if plain.match?(/httpdns|dig\.bdurl\.net|dig\.zjurl\.cn|dns\.jd\.com/)
+  raise "#{name}: unreviewed HTTPDNS filter" if plain.match?(/httpdns|dig\.bdurl\.net|dig\.zjurl\.cn|dns\.jd\.com/)
   check_filter_rules(a)
   rename={}
   a.fetch('arguments',{}).each do |k,v|
@@ -86,3 +93,4 @@ raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sor
 File.write('Collection/AdBlock.stoverride',out)
 puts [files.size,rules.size,args.size,providers.size,http.transform_values(&:size)].inspect
 require_relative 'test_bytedance'
+require_relative 'test_app_filters'

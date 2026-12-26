@@ -5,14 +5,36 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Meituan.stoverride'
 category: '去广告'
-date: '2026-12-26'
-version: '1.1.1'
+date: '2026-12-27'
+version: '1.1.2'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 arguments-version: 1
 arguments:
+  httpdns_policy:
+    type: select
+    title: 专属 HTTPDNS
+    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    options:
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: REJECT（默认）
+    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
+      label: REJECT-DROP
+    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+      label: 跟随通用配置
+  quic_filter:
+    type: select
+    title: 专属 QUIC
+    description: 拦截 mquic-*.meituan.com 的全部连接。
+    default: AND
+    options:
+    - value: AND
+      label: 关闭（默认）
+    - value: OR
+      label: 开启
   filter_hot:
     type: switch
     title: '过滤搜索热词'
@@ -22,6 +44,14 @@ arguments:
     title: '过滤搜索提示'
     default: false
 
+rules:
+  - 'AND,((DOMAIN,httpdnsmultiapi.meituan.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,httpdnsmultiapivip.meituan.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,httpdns.meituan.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,httpdnsvip.meituan.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,dnspod.meituan.httpdns.qcloud.com),(${args.httpdns_policy}'
+  - 'AND,((DOMAIN,dnspod.meituan.httpdns.start.qcloud.com),(${args.httpdns_policy}'
+  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-WILDCARD,mquic-*.meituan.com)),REJECT'
 http:
   mitm:
     - 'mop.meituan.com'

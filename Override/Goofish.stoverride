@@ -5,12 +5,14 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Goofish.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.0.2'
+date: '2026-12-27'
+version: '1.0.3'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+rules:
+  - 'DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching'
 http:
   mitm:
     - 'acs.m.goofish.com'
