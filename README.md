@@ -12,10 +12,12 @@
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
-| [General · HTTPDNS 优先拦截](System/General.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) |
+| [General · DNS 与通用拦截](System/General.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) |
 | [停用 IPv6 全局拦截](System/IPv6-Fallback.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) |
 
-**General** 需要主配置已定义域名规则集 `R-httpdns-cn`。在 Stash 覆写列表中将 General 放在所有应用单份或 AdBlock 合集下方，保存并重新加载。默认数组前插，最后合并的 General 在应用规则之前匹配。它提前拒绝两个字节解析域名并复用主配置的 HTTPDNS 拒绝列表，含微信 DNS。保留主配置原规则，停用 General 即恢复原有顺序。无需同时启用单份与合集。
+**General 1.1.0** 在 Stash 覆写列表中放在应用单份或 AdBlock 合集下方，保存并重新加载。只启用一份 General。需要主配置提供 `R-httpdns-cn`、`R-pcdn`、`R-pcdn-ip`、`R-reject`、`R-reject-ip` 和 `R-ads-misc`。
+
+更新后日志等级为 error，默认 nameserver 列表替换为腾讯和阿里 DoH。拦截 STUN、域名含 stun 的连接及所有 UDP 443 流量。HTTPDNS 在提前匹配阶段拒绝，包含两个字节域名及通用列表中的微信 DNS。PCDN 和通用拒绝规则按普通顺序匹配。IPv6 仍由主配置与独立系统复写管理。
 
 **停用 IPv6 全局拦截** 仅适用于使用 R-ipv6-all 拒绝 IPv6 的配置。替换该规则集，保留文档示例地址 2001:db8::1/128 作为占位。其他 IPv6 地址按原分流规则处理，仍可能命中其他拒绝规则。不会开启系统 IPv6，也不会强制直连。停用后恢复原策略。独立安装，不含在去广告合集中。
 
