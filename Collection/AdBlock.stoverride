@@ -70,16 +70,6 @@ arguments:
       label: 开启（默认）
     - value: a^
       label: 关闭
-  bytedance_httpdns_filter:
-    type: select
-    title: ByteDance · 拦截字节 HTTPDNS
-    description: 仅提前拒绝 dig.bdurl.net 和 dig.zjurl.cn，可能影响共用这两个域名的其他应用。关闭后由主配置处理。
-    default: a^
-    options:
-    - value: a^
-      label: 关闭（默认）
-    - value: "^"
-      label: 开启
   bytedance_hongguo_extra:
     type: select
     title: ByteDance · 红果扩展拦截
@@ -109,26 +99,6 @@ arguments:
     title: DiDi · 过滤个人页福利推广
     default: true
     description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
-  jd_httpdns_filter:
-    type: select
-    title: JD · 拦截京东 HTTPDNS
-    description: 仅提前拒绝 2 个指定解析域名。可能影响共用这些域名的应用，加载异常时请关闭。关闭后按主配置处理。
-    default: a^
-    options:
-    - value: a^
-      label: 关闭（默认）
-    - value: "^"
-      label: 开启
-  meituan_httpdns_filter:
-    type: select
-    title: Meituan · 拦截美团 HTTPDNS
-    description: 仅提前拒绝 6 个指定解析域名。可能影响共用这些域名的应用，加载异常时请关闭。关闭后按主配置处理。
-    default: a^
-    options:
-    - value: a^
-      label: 关闭（默认）
-    - value: "^"
-      label: 开启
   meituan_filter_hot:
     type: switch
     title: Meituan · 过滤搜索热词
@@ -147,16 +117,6 @@ arguments:
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
-  rednote_httpdns_filter:
-    type: select
-    title: RedNote · 拦截小红书 HTTPDNS
-    description: 仅提前拒绝 2 个指定解析域名。可能影响共用这些域名的应用，加载异常时请关闭。关闭后按主配置处理。
-    default: a^
-    options:
-    - value: a^
-      label: 关闭（默认）
-    - value: "^"
-      label: 开启
   rednote_filter_hot:
     type: switch
     title: RedNote · 过滤热搜榜单
@@ -177,8 +137,6 @@ arguments:
       label: 立即拒绝
 rules:
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
-- DOMAIN-REGEX,${args.bytedance_httpdns_filter}dig\.bdurl\.net$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.bytedance_httpdns_filter}dig\.zjurl\.cn$,REJECT,pre-matching
 - DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}
@@ -259,8 +217,6 @@ rules:
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
-- DOMAIN-REGEX,${args.jd_httpdns_filter}dns\.jd\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.jd_httpdns_filter}httpdns\.jdcloud\.com$,REJECT,pre-matching
 - DOMAIN,ad.3.cn,REJECT,pre-matching
 - DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
 - DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
@@ -268,12 +224,6 @@ rules:
 - DOMAIN,dsp-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
 - DOMAIN,ad-logs.seeyouyima.com,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}httpdnsmultiapi\.meituan\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}httpdnsmultiapivip\.meituan\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}httpdns\.meituan\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}httpdnsvip\.meituan\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}dnspod\.meituan\.httpdns\.qcloud\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.meituan_httpdns_filter}dnspod\.meituan\.httpdns\.start\.qcloud\.com$,REJECT,pre-matching
 - DOMAIN,iadmusicmat.music.126.net,REJECT,pre-matching
 - DOMAIN,iad.g.163.com,REJECT,pre-matching
 - DOMAIN,iadmat.nosdn.127.net,REJECT,pre-matching
@@ -293,8 +243,6 @@ rules:
 - DOMAIN,adcdn6.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,tmeadbak.y.qq.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,tmeadquic.y.qq.com,${args.qqmusic_domain_policy},pre-matching
-- DOMAIN-REGEX,${args.rednote_httpdns_filter}httpdns\.xiaohongshu\.com$,REJECT,pre-matching
-- DOMAIN-REGEX,${args.rednote_httpdns_filter}httpdns\.rnote\.com$,REJECT,pre-matching
 - DOMAIN,ads-i1.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i2.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i3.xhscdn.com,${args.rednote_domain_policy},pre-matching

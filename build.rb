@@ -32,6 +32,10 @@ files.each do |path|
   unknown=a.keys-%w[name desc author icon homepage openUrl category date version arguments arguments-version rules http script-providers]
   raise unknown.inspect unless unknown.empty?
   raise "#{name} unsupported arguments-version" if (a.key?('arguments') || a.key?('arguments-version')) && a['arguments-version'] != 1
+  # HTTPDNS policy belongs to the main profile, including opt-in rules.
+  network_fields=a.select{|key,_| %w[arguments rules http script-providers].include?(key)}
+  plain=network_fields.to_s.delete('\\').downcase
+  raise "#{name}: HTTPDNS is managed by the main profile" if plain.match?(/httpdns|dig\.bdurl\.net|dig\.zjurl\.cn|dns\.jd\.com/)
   check_filter_rules(a)
   rename={}
   a.fetch('arguments',{}).each do |k,v|
@@ -69,4 +73,3 @@ raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sor
 File.write('Collection/AdBlock.stoverride',out)
 puts [files.size,rules.size,args.size,providers.size,http.transform_values(&:size)].inspect
 require_relative 'test_bytedance'
-require_relative 'test_httpdns'

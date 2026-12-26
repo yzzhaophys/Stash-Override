@@ -6,23 +6,13 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Meituan.stoverride'
 category: '去广告'
 date: '2026-12-26'
-version: '1.1.0'
+version: '1.1.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 arguments-version: 1
 arguments:
-  httpdns_filter:
-    type: select
-    title: '拦截美团 HTTPDNS'
-    description: '仅提前拒绝 6 个指定解析域名。可能影响共用这些域名的应用，加载异常时请关闭。关闭后按主配置处理。'
-    default: 'a^'
-    options:
-      - value: 'a^'
-        label: '关闭（默认）'
-      - value: '^'
-        label: '开启'
   filter_hot:
     type: switch
     title: '过滤搜索热词'
@@ -31,14 +21,6 @@ arguments:
     type: switch
     title: '过滤搜索提示'
     default: false
-
-rules:
-  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdnsmultiapi\.meituan\.com$,REJECT,pre-matching'
-  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdnsmultiapivip\.meituan\.com$,REJECT,pre-matching'
-  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdns\.meituan\.com$,REJECT,pre-matching'
-  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdnsvip\.meituan\.com$,REJECT,pre-matching'
-  - 'DOMAIN-REGEX,${args.httpdns_filter}dnspod\.meituan\.httpdns\.qcloud\.com$,REJECT,pre-matching'
-  - 'DOMAIN-REGEX,${args.httpdns_filter}dnspod\.meituan\.httpdns\.start\.qcloud\.com$,REJECT,pre-matching'
 
 http:
   mitm:
