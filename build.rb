@@ -69,3 +69,4 @@ raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sor
 File.write('Collection/AdBlock.stoverride',out)
 puts [files.size,rules.size,args.size,providers.size,http.transform_values(&:size)].inspect
 require_relative 'test_bytedance'
+require_relative 'test_httpdns'

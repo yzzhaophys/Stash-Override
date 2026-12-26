@@ -1,0 +1,22 @@
+{
+  "ByteDance": [
+    "dig.bdurl.net",
+    "dig.zjurl.cn"
+  ],
+  "JD": [
+    "dns.jd.com",
+    "httpdns.jdcloud.com"
+  ],
+  "RedNote": [
+    "httpdns.xiaohongshu.com",
+    "httpdns.rnote.com"
+  ],
+  "Meituan": [
+    "httpdnsmultiapi.meituan.com",
+    "httpdnsmultiapivip.meituan.com",
+    "httpdns.meituan.com",
+    "httpdnsvip.meituan.com",
+    "dnspod.meituan.httpdns.qcloud.com",
+    "dnspod.meituan.httpdns.start.qcloud.com"
+  ]
+}

@@ -5,14 +5,24 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/RedNote.stoverride'
 category: '去广告'
-date: '2026-12-24'
-version: '1.3.0'
+date: '2026-12-26'
+version: '1.4.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 arguments-version: 1
 arguments:
+  httpdns_filter:
+    type: select
+    title: '拦截小红书 HTTPDNS'
+    description: '仅提前拒绝 2 个指定解析域名。可能影响共用这些域名的应用，加载异常时请关闭。关闭后按主配置处理。'
+    default: 'a^'
+    options:
+      - value: 'a^'
+        label: '关闭（默认）'
+      - value: '^'
+        label: '开启'
   filter_hot:
     type: switch
     title: '过滤热搜榜单'
@@ -34,6 +44,8 @@ arguments:
         label: '立即拒绝'
 
 rules:
+  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdns\.xiaohongshu\.com$,REJECT,pre-matching'
+  - 'DOMAIN-REGEX,${args.httpdns_filter}httpdns\.rnote\.com$,REJECT,pre-matching'
   - 'DOMAIN,ads-i1.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-i2.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-i3.xhscdn.com,${args.domain_policy},pre-matching'
