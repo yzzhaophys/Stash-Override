@@ -13,13 +13,12 @@
 | 复写 | Stash | 远程地址 |
 |---|---|---|
 | [General · DNS 与通用拦截](System/General.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) |
-| [停用 IPv6 全局拦截](System/IPv6-Fallback.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/IPv6-Fallback.stoverride) |
 
-**General 1.1.2** 在 Stash 覆写列表中放在应用单份或 AdBlock 合集下方，保存并重新加载。只启用一份 General。需要主配置提供 `R-httpdns-cn`、`R-pcdn`、`R-pcdn-ip`、`R-reject`、`R-reject-ip` 和 `R-ads-misc`。
+General 2.0.0 保留 error 日志等级和腾讯、阿里 DoH。请放在应用复写下方。主配置需提供 R-httpdns-cn，并以 REJECT 引用 R-ipv6-all。PCDN 和通用拒绝列表由主配置管理。
 
-更新后日志等级为 error，默认 nameserver 列表替换为腾讯和阿里 DoH。拦截 STUN、域名含 stun 的连接及所有 UDP 443 流量。HTTPDNS 使用普通 REJECT，包含两个字节域名及通用列表中的微信 DNS。PCDN 和通用拒绝规则按普通顺序匹配。IPv6 由主配置管理。
+升级前请停用旧 IPv6-Fallback。General 的「放行 IPv6」默认关闭，会将 R-ipv6-all 替换为 ::/0。需要沿用原放行效果时请选择开启，使用 2001:db8::1/128 占位，其他 IPv6 按既有规则分流。此选项不更改 DNS 解析或节点设置。
 
-**停用 IPv6 全局拦截** 仅适用于使用 R-ipv6-all 拒绝 IPv6 的配置。替换该规则集，保留文档示例地址 2001:db8::1/128 作为占位。其他 IPv6 地址按原分流规则处理，仍可能命中其他拒绝规则。不会开启系统 IPv6，也不会强制直连。停用后恢复原策略。独立安装，不含在去广告合集中。
+General 和 ByteDance 的 HTTPDNS 策略分别选择 REJECT（默认）或 REJECT-DROP，均不提前匹配。若规则重叠，以先命中的规则为准。两个 UDP 443 开关都对所有应用生效，要解除这两处限制需同时关闭。主配置仍可能拦截。
 
 ## 单独安装
 
@@ -50,23 +49,21 @@
 | [微博](Override/Weibo.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Weibo.stoverride) |
 | [知乎](Override/Zhihu.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Zhihu.stoverride) |
 
-## 2026-12-26 · ByteDance 1.2.1
+## ByteDance 2.0.0
 
-HTTPDNS 统一由通用配置管理，包括应用专属解析域名。单份与合集均不添加相关开关、拒绝规则或脚本改写。上游更新时仅记录覆盖差异。，单份和合集默认关闭。开启后仅提前拒绝 dig.bdurl.net 和 dig.zjurl.cn。关闭后继续按主配置处理，不强制直连。尚未确认该开关对阅读页横幅的影响。
+ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/nethao/openwrt-shortdrama-adblock/blob/6323c40c88f8e8da84245f3ddd96fdf64e6595b8/rules/shortdrama-adblock.yaml) 和原版专项规则，保留 3 个 MitM 主机及抖音路径过滤。另保留 dig.zjurl.cn。单份和 AdBlock 二选一。
 
-移除 13 条强制直连，合并重复贴片规则，移除 zlink.ugsdk.cn 的解密与路径过滤。抖音保留 3 个解密主机和 1 条广告路径过滤。去广告复写不指定网络出口。is.snssdk.com 和 zlink.ugsdk.cn 是否被拦截由主配置决定。
-
-共享资源、小游戏和埋点过滤默认开启，红果扩展默认关闭。旧订阅更新后请核对「共享资源拦截」，设备可能保留此前的关闭选择。关闭某组后，该组不再匹配。旧版小游戏直连选项已移除，曾选择放行的用户请在更新后关闭「拦截小游戏试玩」。
+新增开关默认开启。特殊端口会拦截所有应用的 TCP 和 UDP 8658、8900、9681。专属 HTTPDNS 组含 TNC、三个 IPv4 网段或地址、一个 IPv6 网段，可能覆盖其他业务。放行全局 IPv6 后该组仍有效。抖音翻页异常时可单独关闭「推广与第三方资源」排查 klink。关闭上游核心正则不会停用原有专项规则。
 
 原抖音、番茄小说和红果短剧合并为 ByteDance。使用单份时，请先停用 Douyin 和 FanqieNovel，再安装 ByteDance 并检查参数。旧地址保留原版，不会自动迁移。使用 AdBlock 合集时只需更新合集。
 
 ## 应用去广告复写更新规范
 
-应用复写只负责广告和可选的推广、埋点过滤。主配置管理直连、代理和出口选择，通用策略管理 IPv6、QUIC、HTTPDNS 等网络行为。此规范适用于在用单份和合集，系统复写单独维护。
+主配置管理分流、出口、PCDN 与通用拒绝。General 管理通用 HTTPDNS、IPv6、STUN 和 UDP 443。应用复写可保留经审查的上游专属 HTTPDNS、QUIC、端口和 IP 拒绝规则，须提供独立控制，说明跨应用影响。禁止引入业务直连或指定代理。
 
-HTTPDNS 统一由通用配置管理，包括应用专属解析域名。单份与合集均不添加相关开关、拒绝规则或脚本改写。上游更新时仅记录覆盖差异。
+HTTPDNS 默认 REJECT，可选 REJECT-DROP。关闭专项过滤后继续按其他规则匹配。
 
-1. **同步上游**。保留原件，逐项对照上游、现用单份和主配置。只合并过滤逻辑，剔除强制直连、代理指定、IP 分流及协议控制。发现通用策略缺口时单独记录。域名含有 quic 等字样时，按实际用途判断。上游明确用于拦截广告的拒绝规则，未实测误伤时默认继承，不因推测删减。共享资源可保留关闭选项。确认误伤后收窄范围并记录复现条件。保留已审查的私人增量，继续排除网络策略。
+1. **同步上游**。保留快照及许可，检查通用策略和专项拦截的重叠，保留已验证的私人增量，检查正常业务和误伤。
 2. **检查开关**。关闭过滤后，该组规则不再匹配，让请求继续按主配置处理。不得用 DIRECT、代理组或脚本代替关闭。主配置仍可能拒绝该请求。
 3. **验证更新**。检查上下游规则冲突、共享域名、解密范围及每个参数的可选值。分别测试广告命中、正常业务和关闭后的回退。记录未实测项。旧订阅兼容文件不进入合集。
 4. **同步发布**。运行 `ruby build.rb` 检查在用单份并重新生成合集，核对差异后同步发布。记录版本、覆盖变化、误伤风险和参数迁移提示。
@@ -76,3 +73,5 @@ HTTPDNS 统一由通用配置管理，包括应用专属解析域名。单份与
 编辑 Override 下的独立文件后运行 ruby build.rb 生成合集，或推送到 main 后由 Actions 自动构建。构建不直接拉取上游。合并上游前检查敏感接口、解密清单和脚本。发布前在设备上验证正常业务。
 
 上游为 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub/tree/435228b690eaa918e8175cbe15e5d9a6537a73ba)，私人维护者 yzzhao。ByteDance 图标来自 [LobeHub](https://github.com/lobehub/lobe-icons)，其他图标来自 [luestr/IconResource](https://github.com/luestr/IconResource)。保留各文件来源信息，仅供学习研究与个人自用，请勿商用。
+
+上游快照及 MIT 许可见 [upstream/nethao](upstream/nethao)。更新时核对 network_rules.rb 的分组和选项，运行 ruby build.rb 验证单份与合集。

@@ -1,36 +1,68 @@
 name: 'General'
-desc: '替换 DNS 上游，拦截 STUN、UDP 443、HTTPDNS、PCDN 和通用拒绝列表。依赖主配置的 6 个规则集。请将本复写放在应用去广告复写下方。'
+desc: 通用 HTTPDNS、STUN、UDP 443 和 IPv6 控制。请停用旧 IPv6-Fallback。
 author: yzzhao
 category: System
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/System/General.stoverride
-date: '2026-12-26'
-version: '1.1.2'
+date: '2026-12-27'
+version: '2.0.0'
 
 log-level: error #!replace
 dns:
   nameserver: #!replace
     - https://doh.pub/dns-query
     - https://dns.alidns.com/dns-query
-script:
-  shortcuts:
-    quic: network == 'udp' and dst_port == 443
+arguments-version: 1
+arguments:
+  httpdns_policy:
+    type: select
+    title: HTTPDNS 拦截策略
+    description: 默认主动拒绝。静默丢弃可能导致等待超时。
+    default: REJECT
+    options:
+    - value: REJECT
+      label: REJECT 主动拒绝
+    - value: REJECT-DROP
+      label: REJECT-DROP 静默丢弃
+  ipv6_range:
+    type: select
+    title: 放行 IPv6
+    description: 替换 R-ipv6-all。需要主配置引用该规则集。其他专项拒绝仍有效。
+    default: "::/0"
+    options:
+    - value: "::/0"
+      label: 关闭，全局拒绝
+    - value: 2001:db8::1/128
+      label: 开启，按原规则分流
+  stun_filter:
+    type: select
+    title: 拦截 STUN
+    description: 同时控制协议和关键词。
+    default: OR
+    options:
+    - value: OR
+      label: 开启
+    - value: AND
+      label: 关闭
+  quic_filter:
+    type: select
+    title: 拦截全局 UDP 443
+    description: ByteDance 也有独立开关。
+    default: OR
+    options:
+    - value: OR
+      label: 开启
+    - value: AND
+      label: 关闭
+rule-providers:
+  R-ipv6-all: #!replace
+    type: inline
+    behavior: ipcidr
+    payload:
+      - '${args.ipv6_range}'
 rules:
-  - PROTOCOL,STUN,REJECT,no-track
-  - SCRIPT,quic,REJECT,no-track
-  - DOMAIN-KEYWORD,stun,REJECT,no-track
-
-  # HTTPDNS
-  - DOMAIN,dig.bdurl.net,REJECT
-  - DOMAIN,dig.zjurl.cn,REJECT
-  - RULE-SET,R-httpdns-cn,REJECT
-
-  # PCDN
-  - RULE-SET,R-pcdn,REJECT
-  - RULE-SET,R-pcdn-ip,REJECT,no-resolve
-
-  # 通用拦截
-  - RULE-SET,R-reject,REJECT-DROP
-  - RULE-SET,R-reject-ip,REJECT-DROP,no-resolve
-  - RULE-SET,R-ads-misc,REJECT-DROP
+  - 'RULE-SET,R-httpdns-cn,${args.httpdns_policy}'
+  - AND,((${args.stun_filter},((NETWORK,TCP),(NETWORK,UDP))),(PROTOCOL,STUN)),REJECT,no-track
+  - AND,((${args.stun_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-KEYWORD,stun)),REJECT,no-track
+  - AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT,no-track

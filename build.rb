@@ -1,3 +1,4 @@
+require_relative 'network_rules'
 require 'yaml'
 require 'json'
 Dir.chdir(__dir__)
@@ -8,6 +9,17 @@ abort 'Empty Override directory' if files.empty?
 # Validate every routing action, including non-default select options.
 def check_filter_rules(app)
   app.fetch('rules',[]).each do |rule|
+    if rule.start_with?('AND,')
+      prefix={'ByteDance'=>'','AdBlock'=>'bytedance_'}.fetch(app['name'])
+      original=rule.gsub('args.'+prefix,'args.')
+      raise rule unless shortdrama_rules.include?(original)
+      rule.scan(/\$\{args\.(\w+)\}/).flatten.each do |id|
+        opt=app.fetch('arguments').fetch(id)
+        allow=id.end_with?('policy') ? %w[REJECT REJECT-DROP] : %w[OR AND]
+        raise id unless opt['options'].map{|o|o['value']}==allow && opt['default']==allow.first
+      end
+      next
+    end
     kind,host,action=rule.split(',',3)
     valid_kind=%w[DOMAIN DOMAIN-SUFFIX DOMAIN-WILDCARD DOMAIN-KEYWORD DOMAIN-REGEX].include?(kind)
     raise "#{app['name']} unsupported filter: #{rule}" unless valid_kind && !host.to_s.empty? && action
@@ -32,8 +44,9 @@ files.each do |path|
   unknown=a.keys-%w[name desc author icon homepage openUrl category date version arguments arguments-version rules http script-providers]
   raise unknown.inspect unless unknown.empty?
   raise "#{name} unsupported arguments-version" if (a.key?('arguments') || a.key?('arguments-version')) && a['arguments-version'] != 1
-  # HTTPDNS policy belongs to the main profile, including opt-in rules.
+  # Only reviewed upstream network filters may cross the application boundary.
   network_fields=a.select{|key,_| %w[arguments rules http script-providers].include?(key)}
+  network_fields=network_fields.merge("rules"=>a["rules"]-shortdrama_rules).reject{|k,_|k=="arguments"} if name=="ByteDance"
   plain=network_fields.to_s.delete('\\').downcase
   raise "#{name}: HTTPDNS is managed by the main profile" if plain.match?(/httpdns|dig\.bdurl\.net|dig\.zjurl\.cn|dns\.jd\.com/)
   check_filter_rules(a)
@@ -61,12 +74,12 @@ files.each do |path|
 end
 raise 'zlink belongs to the main configuration' if rules.any?{|r|r.split(',')[1]=='zlink.ugsdk.cn'}
 rules.uniq!
-raise 'Rule conflict' unless rules.map{|x|x.split(',')[0,2]}.uniq.size==rules.size
+raise 'Rule conflict' unless rules.map{|x|x.start_with?('AND,') ? x.rpartition(',').first : x.split(',')[0,2]}.uniq.size==rules.size
 http.each_value(&:uniq!)
 raise 'Unexpected MitM' if http['mitm'].any?{|x|x.include?('*')}
 data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 份去广告复写，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>1,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
 check_filter_rules(data)
-out="# Original Author: your98k\n# Maintainer: yzzhao\n"+YAML.dump(data,line_width:-1).sub(/\A---\n/,'')
+out="# Original Author: your98k\n# nethao/openwrt-shortdrama-adblock (MIT, see upstream/nethao/LICENSE)\n# Maintainer: yzzhao\n"+YAML.dump(data,line_width:-1).sub(/\A---\n/,'')
 raise 'Unsupported collection arguments-version' unless data['arguments-version']==1
 raise 'Serialization' unless YAML.safe_load(out)==data
 raise 'Argument reference' unless out.scan(/\$\{args\.(\w+)\}/).flatten.uniq.sort==args.keys.sort

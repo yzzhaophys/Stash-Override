@@ -1,4 +1,5 @@
 # Original Author: your98k
+# nethao/openwrt-shortdrama-adblock (MIT, see upstream/nethao/LICENSE)
 # Maintainer: yzzhao
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
@@ -80,6 +81,66 @@ arguments:
       label: 关闭（默认）
     - value: "^"
       label: 开启
+  bytedance_httpdns_policy:
+    type: select
+    title: ByteDance · HTTPDNS 拦截策略
+    description: 默认主动拒绝。静默丢弃可能导致等待超时。
+    default: REJECT
+    options:
+    - value: REJECT
+      label: REJECT 主动拒绝
+    - value: REJECT-DROP
+      label: REJECT-DROP 静默丢弃
+  bytedance_httpdns_filter:
+    type: select
+    title: ByteDance · 专属 HTTPDNS 与 TNC
+    description: 包含上游 IP 段及 dig.zjurl.cn，可能影响其他应用。
+    default: OR
+    options:
+    - value: OR
+      label: 开启
+    - value: AND
+      label: 关闭
+  bytedance_quic_filter:
+    type: select
+    title: ByteDance · 拦截 UDP 443
+    description: 所有应用生效。关闭后仍受 General 和主配置限制。
+    default: OR
+    options:
+    - value: OR
+      label: 开启
+    - value: AND
+      label: 关闭
+  bytedance_port_filter:
+    type: select
+    title: ByteDance · 拦截特殊端口
+    description: 所有应用的 TCP 和 UDP 8658、8900、9681。
+    default: OR
+    options:
+    - value: OR
+      label: 开启
+    - value: AND
+      label: 关闭
+  bytedance_core_filter:
+    type: select
+    title: ByteDance · 上游核心广告
+    description: 控制新增广告正则。原版贴片与广告 SDK 规则仍独立生效。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启
+    - value: a^
+      label: 关闭
+  bytedance_promo_filter:
+    type: select
+    title: ByteDance · 推广与第三方资源
+    description: 含 klink、推广落地页及共享资源。翻页异常时可关闭对照。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启
+    - value: a^
+      label: 关闭
   damai_filter_mine_banner:
     type: switch
     title: Damai · 过滤我的页顶部推广横幅
@@ -214,6 +275,43 @@ rules:
 - DOMAIN-REGEX,${args.bytedance_log_filter}toblog\.ctobsnssdk\.com$,${args.bytedance_log_policy}
 - DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-misc-lf\.amemv\.com$,${args.bytedance_log_policy}
 - DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-applog-[^.]*\.amemv\.com$,${args.bytedance_log_policy}
+- AND,((${args.bytedance_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(AND,((NETWORK,udp),(DST-PORT,443)))),REJECT
+- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,8658)),REJECT
+- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,8900)),REJECT
+- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,9681)),REJECT
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-REGEX,^tnc[0-9]*-.*\.(zijieapi|snssdk|toutiaoapi|bytedance|amemv)\.com(\..*)?$)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-REGEX,^([a-z0-9.-]+\.)?dig\.bdurl\.net(\..*)?$)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,httpdns.volcengineapi.com)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.36.166.0/24,no-resolve)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,113.142.25.50/32,no-resolve)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,8.134.241.67/32,no-resolve)),${args.bytedance_httpdns_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,240e:978:d04:2002::/64,no-resolve)),${args.bytedance_httpdns_policy}
+- DOMAIN-REGEX,${args.bytedance_core_filter}ads[0-9]*-normal.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_core_filter}polaris[0-9]*-.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_core_filter}([a-z0-9.-]+\.)?(pglstatp-toutiao|pangolin-sdk-toutiao|pangolin-sdk-toutiao-b|pangolin|pangle|ctobsnssdk|bytedance-ads|bytead)\.(com|cn|net)(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_core_filter}.*(pangolin|pglstatp|bytead|ad-sign|ads-normal).*\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_game_filter}([a-z0-9-]+\.)*dailygn\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_game_filter}.*mgsdk.*$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*hbttl\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}.*down-update.*$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}.*leads-fe.*$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*ecomuser\.snssdk\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*byteurl\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}klink[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*quminglemei\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*daztoutiao\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*zttapk\.bscgslb\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*yingt\.fun$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*qiezibenpao\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*tianwenca\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*app-analytics-services\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}(rt)?log[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel|bytedance)\.com(\..*)?$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}logbk\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}.*mon.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}saveu[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}.*aweme-saveu.*$,${args.bytedance_log_policy}
+- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*live-player-log-service\.bytedance\.com$,${args.bytedance_log_policy}
+- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,dig.zjurl.cn)),${args.bytedance_httpdns_policy}
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching

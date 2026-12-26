@@ -1,5 +1,19 @@
 # 更新记录
 
+## 2026-12-27 · General 与 ByteDance 2.0.0
+
+General 2.0.0 保留 error 日志等级和腾讯、阿里 DoH。请放在应用复写下方。主配置需提供 R-httpdns-cn，并以 REJECT 引用 R-ipv6-all。PCDN 和通用拒绝列表由主配置管理。
+
+升级前请停用旧 IPv6-Fallback。General 的「放行 IPv6」默认关闭，会将 R-ipv6-all 替换为 ::/0。需要沿用原放行效果时请选择开启，使用 2001:db8::1/128 占位，其他 IPv6 按既有规则分流。此选项不更改 DNS 解析或节点设置。
+
+General 和 ByteDance 的 HTTPDNS 策略分别选择 REJECT（默认）或 REJECT-DROP，均不提前匹配。若规则重叠，以先命中的规则为准。两个 UDP 443 开关都对所有应用生效，要解除这两处限制需同时关闭。主配置仍可能拦截。
+
+ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/nethao/openwrt-shortdrama-adblock/blob/6323c40c88f8e8da84245f3ddd96fdf64e6595b8/rules/shortdrama-adblock.yaml) 和原版专项规则，保留 3 个 MitM 主机及抖音路径过滤。另保留 dig.zjurl.cn。单份和 AdBlock 二选一。
+
+新增开关默认开启。特殊端口会拦截所有应用的 TCP 和 UDP 8658、8900、9681。专属 HTTPDNS 组含 TNC、三个 IPv4 网段或地址、一个 IPv6 网段，可能覆盖其他业务。放行全局 IPv6 后该组仍有效。抖音翻页异常时可单独关闭「推广与第三方资源」排查 klink。关闭上游核心正则不会停用原有专项规则。
+
+同步 AdBlock。已完成离线检查，尚未在手机验证新版。
+
 ## 2026-12-26 · 恢复 IPv6-Fallback 1.0.0
 
 恢复原版独立复写及安装链接。启用后普通 IPv6 流量按主配置继续分流。
