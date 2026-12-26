@@ -5,6 +5,26 @@ args,providers,http,rules = {},{},{},[]
 files=Dir['Override/*.stoverride'].sort - %w[Override/Douyin.stoverride Override/FanqieNovel.stoverride]
 abort 'Missing ByteDance' unless files.include?('Override/ByteDance.stoverride')
 abort 'Empty Override directory' if files.empty?
+# Validate every routing action, including non-default select options.
+def check_filter_rules(app)
+  app.fetch('rules',[]).each do |rule|
+    kind,host,action=rule.split(',',3)
+    valid_kind=%w[DOMAIN DOMAIN-SUFFIX DOMAIN-WILDCARD DOMAIN-KEYWORD DOMAIN-REGEX].include?(kind)
+    raise "#{app['name']} unsupported filter: #{rule}" unless valid_kind && !host.to_s.empty? && action
+    actions=[action]
+    rule.scan(/\$\{args\.(\w+)\}/).flatten.uniq.each do |key|
+      opt=app.fetch('arguments').fetch(key)
+      values=opt.fetch('options').map{|o|o.fetch('value')}
+      raise "Invalid filter option #{key}" unless values.include?(opt['default']) && values.all?{|v|String===v && !v.match?(/[\r\n]/)}
+      token='$'+'{args.'+key+'}'
+      if host.include?(token)
+        raise "Invalid domain option #{key}" if values.any?{|v|v.include?(',')}
+      end
+      actions=actions.product(values).map{|a,v|a.gsub(token){v}} if action.include?(token)
+    end
+    raise "#{app['name']} routing action in #{rule}" unless actions.all?{|a|a.match?(/\AREJECT(?:-DROP)?(?:,pre-matching)?\z/)}
+  end
+end
 files.each do |path|
   a=YAML.safe_load(File.read(path))
   name=File.basename(path,'.stoverride')
@@ -12,6 +32,7 @@ files.each do |path|
   unknown=a.keys-%w[name desc author icon homepage openUrl category date version arguments arguments-version rules http script-providers]
   raise unknown.inspect unless unknown.empty?
   raise "#{name} unsupported arguments-version" if (a.key?('arguments') || a.key?('arguments-version')) && a['arguments-version'] != 1
+  check_filter_rules(a)
   rename={}
   a.fetch('arguments',{}).each do |k,v|
     id=name.downcase+'_'+k
@@ -40,6 +61,7 @@ raise 'Rule conflict' unless rules.map{|x|x.split(',')[0,2]}.uniq.size==rules.si
 http.each_value(&:uniq!)
 raise 'Unexpected MitM' if http['mitm'].any?{|x|x.include?('*')}
 data={'name'=>'AdBlock','homepage'=>'https://github.com/yzzhaophys/Stash-Override','openUrl'=>'https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride','desc'=>"#{files.size} 份去广告复写，涉及 #{http['mitm'].size} 个 HTTPS 解密主机。勿与单份重复启用。",'author'=>'yzzhao','category'=>'去广告','arguments-version'=>1,'arguments'=>args,'rules'=>rules,'http'=>http,'script-providers'=>providers}
+check_filter_rules(data)
 out="# Original Author: your98k\n# Maintainer: yzzhao\n"+YAML.dump(data,line_width:-1).sub(/\A---\n/,'')
 raise 'Unsupported collection arguments-version' unless data['arguments-version']==1
 raise 'Serialization' unless YAML.safe_load(out)==data
