@@ -39,7 +39,7 @@ def approved_filters(app)
     expected=app_filters(n).map{|r|r.gsub('args.',"args.#{prefix}")}
     raise "Missing filters for #{n}" unless (expected-app.fetch('rules',[])).empty?
     next [] if expected.empty?
-    choices={'quic_filter'=>%w[AND OR]}
+    choices={'quic_filter'=>%w[OR AND]}
     choices['httpdns_policy']=DNS_CHOICES.keys if APP_DNS.key?(n)
     choices.each do |k,values|
       opt=app.fetch('arguments').fetch(prefix+k)

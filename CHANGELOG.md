@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-27 · 专项拦截默认值
+
+高德、哔哩哔哩、京东、小红书、美团、微博及合集的专属 QUIC 改为默认开启。美团按 mquic-*.meituan.com 匹配所有连接。已有自定义选择仍可保留。专项 IP、私有 TLS、特殊端口按新规范纳入后默认开启。本次没有新增拦截目标、解密主机或脚本。上一版本为 7136340。
+
 ## 2026-12-27 · 第二轮开屏复核
 
 基于 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash) 和 [网易云广告脚本](https://github.com/your98k/Rule-Hub/blob/614af83e96a90a0cc722880ef4d6272475b42e64/Script/NeteaseMusic.ads.js) 的接口定义。回退基线为 0b76c39。无新增解密主机、脚本或路由改动，秋风保持原样。

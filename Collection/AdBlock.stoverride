@@ -13,12 +13,12 @@ arguments:
     type: select
     title: Amap · 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   amap_filter_search_hints:
     type: switch
     title: Amap · 过滤搜索热词
@@ -27,12 +27,12 @@ arguments:
     type: select
     title: Bilibili · 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   bilibili_filter_hot:
     type: switch
     title: Bilibili · 过滤搜索热搜
@@ -196,12 +196,12 @@ arguments:
     type: select
     title: JD · 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   meituan_httpdns_policy:
     type: select
     title: Meituan · 专属 HTTPDNS
@@ -218,12 +218,12 @@ arguments:
     type: select
     title: Meituan · 专属 QUIC
     description: 拦截 mquic-*.meituan.com 的全部连接。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   meituan_filter_hot:
     type: switch
     title: Meituan · 过滤搜索热词
@@ -258,12 +258,12 @@ arguments:
     type: select
     title: RedNote · 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   rednote_filter_hot:
     type: switch
     title: RedNote · 过滤热搜榜单
@@ -286,12 +286,12 @@ arguments:
     type: select
     title: Weibo · 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
 rules:
 - AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
 - AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT

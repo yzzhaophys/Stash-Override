@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/JD.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.4.1'
+version: '1.4.2'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -29,12 +29,12 @@ arguments:
     type: select
     title: 专属 QUIC
     description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: AND
+    default: OR
     options:
-    - value: AND
-      label: 关闭（默认）
     - value: OR
-      label: 开启
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
 rules:
   - 'AND,((DOMAIN,dns.jd.com),(${args.httpdns_policy}'
   - 'AND,((DOMAIN,httpdns.jdcloud.com),(${args.httpdns_policy}'
