@@ -6,30 +6,18 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Weibo.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83
-arguments-version: 1
-arguments:
-  quic_filter:
-    type: select
-    title: 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
 rules:
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
 - DOMAIN-SUFFIX,alitui.weibo.com,REJECT,pre-matching
 - DOMAIN-SUFFIX,alitui.weibo.com.cn,REJECT,pre-matching
 - DOMAIN-SUFFIX,sax.sina.com.cn,REJECT,pre-matching

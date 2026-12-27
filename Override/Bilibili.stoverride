@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Bilibili.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -14,29 +14,19 @@ version: '2.0.0'
 # Rule-Hub 614af83
 arguments-version: 1
 arguments:
-  quic_filter:
-    type: select
-    title: 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
   filter_hot:
     type: switch
     title: 过滤搜索热搜
-    default: false
+    default: true
 rules:
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilibili.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.net),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biligame.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,hdslb.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,b23.tv),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilibili.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biliapi.net),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biliapi.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biligame.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilivideo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilivideo.cn),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,hdslb.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,b23.tv),(PROTOCOL,QUIC)),REJECT
 http:
   mitm:
   - app.bilibili.com

@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Taobao.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -14,20 +14,20 @@ version: '2.0.0'
 # Rule-Hub 614af83
 arguments-version: 1
 arguments:
-  amdc_filter:
+  domain_policy:
     type: select
-    title: 专属 AMDC
-    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
-    default: OR
+    title: 广告域建连前拦截策略
+    description: 对阿里系广告统计与下发域名的建连前处理方式；默认静默丢弃减少客户端重试。
+    default: REJECT-DROP
     options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
 rules:
-- AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track
-- DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
-- DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track
+- DOMAIN,adashx.m.taobao.com,${args.domain_policy},pre-matching
+- DOMAIN,h-adashx.ut.taobao.com,${args.domain_policy},pre-matching
 http:
   mitm:
   - heic.alicdn.com

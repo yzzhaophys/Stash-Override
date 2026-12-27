@@ -51,19 +51,19 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 
 **第一批 2.0.0** 新增 17 个解密主机，含京东三个共享 API。关闭改写开关不会取消解密。更新前请阅读[解密范围、开关及回退说明](CHANGELOG.md)。使用京东私有 TLS 拦截前请确认已在本机启用并信任自己的 MitM 证书。
 
-此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，新增的移动接口只匹配 getAdverList。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
+此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，移动还匹配 getDropsAdverNew 和山东欢迎页。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
 
-## 应用专项网络开关
+## 应用参数与固定规则
 
-京东专属 HTTPDNS 默认提前执行 REJECT-NO-DROP，美团和小红书默认使用普通 REJECT，可选 REJECT-DROP 或「跟随通用配置」。跟随时仅跳过本组。若希望专项策略优先，请确认生效规则中应用位于 General 之前。
+24 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与个人页横幅，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
 
-高德、哔哩哔哩、京东、小红书、微博和美团的专属 QUIC 默认开启。美团匹配 mquic-*.meituan.com 的全部连接，其他五款按域名限定协议或 UDP 443。关闭专项仍受 General 和 ByteDance 全局 UDP 443 规则影响。
+专属 HTTPDNS、QUIC、IP、TLS、AMDC、Shark 和特殊端口按上游固定规则执行。京东 HTTPDNS 提前执行 REJECT-NO-DROP，小红书提前执行 REJECT，美团执行普通 REJECT。原来关闭这些选项的设备升级后也会执行固定规则，异常时可停用相关单份或回退旧版本。
 
-## ByteDance 2.0.0
+## ByteDance 2.1.0
 
-ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/nethao/openwrt-shortdrama-adblock/blob/6323c40c88f8e8da84245f3ddd96fdf64e6595b8/rules/shortdrama-adblock.yaml) 和原版专项规则，保留 3 个 MitM 主机及抖音路径过滤。另保留 dig.zjurl.cn。单份和 AdBlock 二选一。
+ByteDance 2.1.0 合并了 [nethao 的 38 条上游规则](https://github.com/nethao/openwrt-shortdrama-adblock/blob/6323c40c88f8e8da84245f3ddd96fdf64e6595b8/rules/shortdrama-adblock.yaml) 和原版专项规则，保留 3 个 MitM 主机及抖音路径过滤。另保留 dig.zjurl.cn。单份和 AdBlock 二选一。
 
-新增开关默认开启。特殊端口会拦截所有应用的 TCP 和 UDP 8658、8900、9681。专属 HTTPDNS 组含 TNC、三个 IPv4 网段或地址、一个 IPv6 网段，可能覆盖其他业务。放行全局 IPv6 后该组仍有效。抖音翻页异常时可单独关闭「推广与第三方资源」排查 klink。关闭上游核心正则不会停用原有专项规则。
+固定拦截全局 UDP 443 和 TCP、UDP 8658、8900、9681，可能影响其他应用。专属 HTTPDNS 规则含 TNC、三个 IPv4 网段或地址及一个 IPv6 网段。放行全局 IPv6 后该组仍有效。小游戏过滤关闭时继续按其他规则分流。
 
 原抖音、番茄小说和红果短剧合并为 ByteDance。使用单份时，请先停用 Douyin 和 FanqieNovel，再安装 ByteDance 并检查参数。旧地址保留原版，不会自动迁移。使用 AdBlock 合集时只需更新合集。
 
@@ -78,11 +78,11 @@ ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/net
 
 ## 应用去广告复写更新规范
 
-应用复写已采用的专项规则按上游当前版本确定默认状态。上游有开关时沿用其默认值，直接生效的规则默认开启，注释掉或默认停用的规则保持停用。上游更新时逐项核对，记录来源版本及默认值变化。每类保留独立关闭选项，明确标注域名、端口或地址范围及跨应用影响。新增规则先核对上游用途、共享地址和正常业务回退，记录实测情况。单份和合集使用相同默认值。沿用原参数键和选项值，尊重用户已有选择。
+应用复写已采用的专项规则按上游当前版本确定默认状态。上游有开关时沿用其默认值，直接生效的规则默认开启，注释掉或默认停用的规则保持停用。上游更新时逐项核对，记录来源版本及默认值变化。仅保留上游已提供且私人版实际采用的参数，固定规则不再另设开关。明确标注域名、端口或地址范围及跨应用影响。新增规则先核对上游用途、共享地址和正常业务回退，记录实测情况。单份和合集使用相同默认值。保留项沿用原参数键和选项值。删除参数时记录迁移影响。
 
-主配置管理分流、出口、PCDN 与通用拒绝。通用 HTTPDNS 和 IPv6 由主配置管理。General 保留 error 日志等级和腾讯、阿里 DoH，仅拒绝 STUN、QUIC 和 UDP 443。应用复写可保留经审查的上游专属 HTTPDNS、QUIC、端口和 IP 拒绝规则，须提供独立控制，说明跨应用影响。禁止引入业务直连或指定代理。
+主配置管理分流、出口、PCDN 与通用拒绝。通用 HTTPDNS 和 IPv6 由主配置管理。General 保留 error 日志等级和腾讯、阿里 DoH，仅拒绝 STUN、QUIC 和 UDP 443。应用复写可保留经审查的上游专属 HTTPDNS、QUIC、端口和 IP 拒绝规则，按上游固定或可选状态执行，说明跨应用影响。禁止引入业务直连或指定代理。
 
-应用专属 HTTPDNS 的启停沿用上游。私人版当前保留普通 REJECT 和 REJECT-DROP 策略选项。关闭专项过滤后继续按其他规则匹配。
+应用专属 HTTPDNS 的启停沿用上游。上游固定的拒绝方式直接写入规则。仅在上游提供策略选择时保留对应参数。
 
 1. **同步上游**。保留快照及许可，检查通用策略和专项拦截的重叠，保留已验证的私人增量，检查正常业务和误伤。
 2. **检查开关**。关闭过滤后，该组规则不再匹配，让请求继续按主配置处理。不得用 DIRECT、代理组或脚本代替关闭。主配置仍可能拒绝该请求。
@@ -93,6 +93,6 @@ ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/net
 
 编辑 Override 下的独立文件后运行 ruby build.rb 生成合集，或推送到 main 后由 Actions 自动构建。构建不直接拉取上游。合并上游前检查敏感接口、解密清单和脚本。发布前在设备上验证正常业务。
 
-上游为 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub/tree/435228b690eaa918e8175cbe15e5d9a6537a73ba)，私人维护者 yzzhao。ByteDance 图标来自 [LobeHub](https://github.com/lobehub/lobe-icons)，其他图标来自 [luestr/IconResource](https://github.com/luestr/IconResource)。保留各文件来源信息，仅供学习研究与个人自用，请勿商用。
+上游为 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64)，私人维护者 yzzhao。ByteDance 图标来自 [LobeHub](https://github.com/lobehub/lobe-icons)，其他图标来自 [luestr/IconResource](https://github.com/luestr/IconResource)。保留各文件来源信息，仅供学习研究与个人自用，请勿商用。
 
 上游快照及 MIT 许可见 [upstream/nethao](upstream/nethao)。更新时核对 network_rules.rb 的分组和选项，运行 ruby build.rb 验证单份与合集。

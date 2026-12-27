@@ -6,13 +6,25 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/MeetYou.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: 广告域建连前拦截策略
+    description: 对美柚广告投放、追踪及日志域名的建连前处理方式；默认静默丢弃减少客户端重试。
+    default: REJECT-DROP
+    options:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
 rules:
-- DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
-- DOMAIN,ad-logs.seeyouyima.com,REJECT,pre-matching
-- DOMAIN,axxd.xmseeyouyima.com,REJECT,pre-matching
+- DOMAIN,ad.seeyouyima.com,${args.domain_policy},pre-matching
+- DOMAIN,ad-logs.seeyouyima.com,${args.domain_policy},pre-matching
+- DOMAIN,axxd.xmseeyouyima.com,${args.domain_policy},pre-matching

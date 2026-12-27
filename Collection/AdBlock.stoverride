@@ -9,54 +9,10 @@ author: yzzhao
 category: 去广告
 arguments-version: 1
 arguments:
-  amap_quic_filter:
-    type: select
-    title: Amap · 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  amap_filter_search_hints:
-    type: switch
-    title: Amap · 过滤搜索热词
-    default: false
-  amap_ip_filter:
-    type: select
-    title: Amap · 高德专属 IP
-    description: 仅限无域名连接的 80 和 443 端口。淘宝消息异常时可关闭对照。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  amap_amdc_filter:
-    type: select
-    title: Amap · 高德 AMDC
-    description: 仅处理高德客户端的明文调度请求。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  bilibili_quic_filter:
-    type: select
-    title: Bilibili · 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
   bilibili_filter_hot:
     type: switch
     title: Bilibili · 过滤搜索热搜
-    default: false
+    default: true
   fanqienovel_ad_policy:
     type: select
     title: ByteDance · 广告拦截方式
@@ -69,28 +25,6 @@ arguments:
       label: 常规拒绝（兼容性更好）
     - value: REJECT-DROP
       label: 静默丢弃
-  bytedance_log_policy:
-    type: select
-    title: ByteDance · 埋点拦截方式
-    description: 控制日志、实验与埋点域名的拦截方式。默认提前拒绝；若遇个别网络环境异常可切为常规 REJECT。
-    default: REJECT,pre-matching
-    options:
-    - value: REJECT,pre-matching
-      label: 提前拒绝（默认）
-    - value: REJECT
-      label: 常规拒绝（兼容性更好）
-    - value: REJECT-DROP
-      label: 静默丢弃
-  bytedance_log_filter:
-    type: select
-    title: ByteDance · 启用埋点过滤
-    description: 含日志、实验和反馈接口。 关闭后按主配置分流。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
   bytedance_game_filter:
     type: select
     title: ByteDance · 拦截小游戏试玩
@@ -101,189 +35,15 @@ arguments:
       label: 开启（默认）
     - value: a^
       label: 关闭
-  bytedance_shared_filter:
-    type: select
-    title: ByteDance · 共享资源拦截
-    description: 过滤字节活动域名和两个共享 CDN 主机。若活动页面或正常素材加载异常，可关闭并按主配置分流。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
-  bytedance_hongguo_extra:
-    type: select
-    title: ByteDance · 红果扩展拦截
-    description: 拦截 hongguoapp.com 与 hongguosdk.com 及其子域名，可能影响登录或短剧播放。
-    default: a^
-    options:
-    - value: a^
-      label: 关闭（默认）
-    - value: "^"
-      label: 开启
-  bytedance_httpdns_policy:
-    type: select
-    title: ByteDance · HTTPDNS 拦截策略
-    description: 默认主动拒绝。静默丢弃可能导致等待超时。
-    default: REJECT
-    options:
-    - value: REJECT
-      label: REJECT 主动拒绝
-    - value: REJECT-DROP
-      label: REJECT-DROP 静默丢弃
-  bytedance_httpdns_filter:
-    type: select
-    title: ByteDance · 专属 HTTPDNS 与 TNC
-    description: 包含上游 IP 段及 dig.zjurl.cn，可能影响其他应用。
-    default: OR
-    options:
-    - value: OR
-      label: 开启
-    - value: AND
-      label: 关闭
-  bytedance_quic_filter:
-    type: select
-    title: ByteDance · 拦截 UDP 443
-    description: 所有应用生效。关闭后仍受 General 和主配置限制。
-    default: OR
-    options:
-    - value: OR
-      label: 开启
-    - value: AND
-      label: 关闭
-  bytedance_port_filter:
-    type: select
-    title: ByteDance · 拦截特殊端口
-    description: 所有应用的 TCP 和 UDP 8658、8900、9681。
-    default: OR
-    options:
-    - value: OR
-      label: 开启
-    - value: AND
-      label: 关闭
-  bytedance_core_filter:
-    type: select
-    title: ByteDance · 上游核心广告
-    description: 控制新增广告正则。原版贴片与广告 SDK 规则仍独立生效。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启
-    - value: a^
-      label: 关闭
-  bytedance_promo_filter:
-    type: select
-    title: ByteDance · 推广与第三方资源
-    description: 含 klink、推广落地页及共享资源。翻页异常时可关闭对照。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启
-    - value: a^
-      label: 关闭
   damai_filter_mine_banner:
     type: switch
     title: Damai · 过滤我的页顶部推广横幅
     description: 可能隐藏活动入口，保留会员权益和订单。
-    default: false
+    default: true
   damai_filter_hot:
     type: switch
     title: Damai · 过滤搜索热词
-    default: false
-  didi_filter_home_banners:
-    type: switch
-    title: DiDi · 过滤首页横幅
-    description: 移除首页及海外首页横幅，保留导航和订单卡片。
     default: true
-  didi_filter_benefit_card:
-    type: switch
-    title: DiDi · 过滤个人页福利推广
-    default: true
-    description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
-  didi_port_filter:
-    type: select
-    title: DiDi · 专项端口
-    description: 仅拦截三个上游 ASN 的 TCP 25641，可能影响其他应用。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  didi_gateway_filter:
-    type: select
-    title: DiDi · 推广通道
-    description: 拒绝 as、gwp 和 gwpgz 三个主机。叫车或消息异常时关闭。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  didi_activity:
-    type: select
-    title: DiDi · 启动活动
-    description: 模拟 getMulti、xpget、getInsActivityV2 的空响应。可能影响优惠券或活动。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
-  didi_preload:
-    type: select
-    title: DiDi · 活动预加载
-    description: 仅模拟 getPreload。保留行程通知和 mget 业务响应。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
-  goofish_amdc_filter:
-    type: select
-    title: Goofish · 专属 AMDC
-    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  jd_httpdns_policy:
-    type: select
-    title: JD · 专属 HTTPDNS
-    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
-    options:
-    - label: 上游立即拒绝（默认）
-      value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
-      label: REJECT-DROP
-    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: 跟随通用配置
-  jd_quic_filter:
-    type: select
-    title: JD · 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  jd_ip_filter:
-    type: select
-    title: JD · 专属 IP
-    description: 五个 IPv4 与一个 IPv6 地址。106.39.206.70 与微信规则集重叠，影响不限于京东。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
   jd_image_filter:
     type: select
     title: JD · 开屏图片和视频
@@ -294,101 +54,41 @@ arguments:
       label: 开启（默认）
     - value: a^
       label: 关闭
-  jd_tls_filter:
-    type: select
-    title: JD · 京东私有 TLS
-    description: 仅 api.m.jd.com 与 beta-api.m.jd.com 的 TLS 443。请先开启 MitM，接口异常时关闭本项。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
   jd_splash_clean:
     type: switch
     title: JD · 开屏配置净化
     description: 仅处理开屏及广告配置字段。关闭此项不移除三个共享 API 主机的解密。
     default: true
-  meituan_httpdns_policy:
+  meetyou_domain_policy:
     type: select
-    title: Meituan · 专属 HTTPDNS
-    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-    options:
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT（默认）
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
-      label: REJECT-DROP
-    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: 跟随通用配置
-  meituan_quic_filter:
-    type: select
-    title: Meituan · 专属 QUIC
-    description: 拦截 mquic-*.meituan.com 的全部连接。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  meituan_filter_hot:
-    type: switch
-    title: Meituan · 过滤搜索热词
-    default: false
-  meituan_filter_hints:
-    type: switch
-    title: Meituan · 过滤搜索提示
-    default: false
-  meituan_shark_filter:
-    type: select
-    title: Meituan · Shark 专属通道
-    description: 按上游限制美团、外卖和点评的共享通道，可能影响消息。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  neteasemusic_domain_policy:
-    type: select
-    title: NetEaseMusic · 广告域建连前拦截策略
-    description: 对广告素材、双栈备用域名和统计域名选择拒绝方式。
+    title: MeetYou · 广告域建连前拦截策略
+    description: 对美柚广告投放、追踪及日志域名的建连前处理方式；默认静默丢弃减少客户端重试。
     default: REJECT-DROP
     options:
     - value: REJECT-DROP
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
-  neteasemusic_delivery:
+  neteasemusic_domain_policy:
     type: select
-    title: NetEaseMusic · 广告投放与弹窗
-    description: 过滤 delivery 与 sp/flow/popup。激励广告无法加载时可关闭。
-    default: "^"
+    title: NetEaseMusic · 广告域建连前拦截策略
+    description: 对网易云广告素材与防回落域的建连前处理方式；默认静默丢弃减少重试。
+    default: REJECT-DROP
     options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
-  neteasemusic_fallback_filter:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
+  pinduoduo_domain_policy:
     type: select
-    title: NetEaseMusic · 双栈备用域名
-    description: 拦截 ipv4 和 ipv6 两个备用主机，播放异常时可关闭。
-    default: OR
+    title: Pinduoduo · 广告域建连前拦截策略
+    description: 对拼多多广告追踪及 1RTB 域名的建连前处理方式；默认静默丢弃减少重试。
+    default: REJECT-DROP
     options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  pinduoduo_gateway_filter:
-    type: select
-    title: Pinduoduo · 专属网关
-    description: 按上游阻断 ta、th 和 Titan 网关，可能影响消息和刷新。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
   qqmusic_domain_policy:
     type: select
     title: QQMusic · 广告域建连前拦截策略
@@ -399,91 +99,41 @@ arguments:
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
-  rednote_httpdns_policy:
-    type: select
-    title: RedNote · 专属 HTTPDNS
-    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-    options:
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT（默认）
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
-      label: REJECT-DROP
-    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: 跟随通用配置
-  rednote_quic_filter:
-    type: select
-    title: RedNote · 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  rednote_filter_hot:
-    type: switch
-    title: RedNote · 过滤热搜榜单
-    default: false
-  rednote_filter_hints:
-    type: switch
-    title: RedNote · 过滤搜索框推荐词
-    default: false
   rednote_domain_policy:
     type: select
     title: RedNote · 广告域建连前拦截策略
-    description: 仅控制命中广告域名后的拒绝方式。
+    description: 对小红书广告图片/视频 CDN 域的建连前处理方式；默认立即拒绝避免旧缓存开屏素材挂起。
+    default: REJECT
+    options:
+    - value: REJECT
+      label: 立即拒绝（推荐）
+    - value: REJECT-DROP
+      label: 静默丢弃
+  taobao_domain_policy:
+    type: select
+    title: Taobao · 广告域建连前拦截策略
+    description: 对阿里系广告统计与下发域名的建连前处理方式；默认静默丢弃减少客户端重试。
     default: REJECT-DROP
     options:
     - value: REJECT-DROP
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
-  taobao_amdc_filter:
-    type: select
-    title: Taobao · 专属 AMDC
-    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  umetrip_startup_filter:
-    type: select
-    title: Umetrip · 启动网关
-    description: startup、discardrp 两个主机的 native 接口返回 404。出现启动等待或行程提醒异常时关闭。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
-  weibo_quic_filter:
-    type: select
-    title: Weibo · 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
 rules:
-- AND,((${args.amap_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track
-- AND,((${args.amap_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track
-- AND,((${args.amap_amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track
-- AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT
+- AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track
+- AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT,no-track
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilibili.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.net),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biliapi.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,biligame.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,bilivideo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,hdslb.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.bilibili_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,b23.tv),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilibili.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biliapi.net),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biliapi.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,biligame.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilivideo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,bilivideo.cn),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,hdslb.com),(PROTOCOL,QUIC)),REJECT
+- AND,((DOMAIN-SUFFIX,b23.tv),(PROTOCOL,QUIC)),REJECT
 - DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,pglstatp-toutiao,${args.fanqienovel_ad_policy}
@@ -496,7 +146,7 @@ rules:
 - DOMAIN-SUFFIX,csjplatform.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,byteadverts.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,sgsnssdk.com,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_shared_filter}([a-z0-9-]+\.)*byteactivity\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*byteactivity\.com$,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,panplayable-toutiao.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,panplayable-toutiao-b.com,${args.fanqienovel_ad_policy}
 - DOMAIN,pangolin.snssdk.com,${args.fanqienovel_ad_policy}
@@ -518,8 +168,8 @@ rules:
 - DOMAIN-WILDCARD,p*-luckycat*.byteimg.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,-ad.ecombdimg.com,${args.fanqienovel_ad_policy}
 - DOMAIN,lf-ad-ies.bytecdn.cn,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_shared_filter}sf3-ttcdn-tos\.pstatp\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_shared_filter}lf-cdn-tos\.bytescm\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^sf3-ttcdn-tos\.pstatp\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^lf-cdn-tos\.bytescm\.com$,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,lf*-analytics.bytescm.com,${args.fanqienovel_ad_policy}
 - DOMAIN-SUFFIX,chengzijianzhan.com,${args.fanqienovel_ad_policy}
 - DOMAIN,activity-ag.awemeughun.com,${args.fanqienovel_ad_policy}
@@ -534,97 +184,96 @@ rules:
 - DOMAIN-WILDCARD,webcast*-open-*.douyin.com,${args.fanqienovel_ad_policy}
 - DOMAIN-WILDCARD,frontier*-toutiao-*.fqnovel.com,${args.fanqienovel_ad_policy}
 - DOMAIN-KEYWORD,hongguo.ad,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_hongguo_extra}([a-z0-9-]+\.)*hongguo(app|sdk)\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*toutiaocloud\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*toutiaocloud\.net$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*applog\.fqnovel\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*applog-[^.]*\.fqnovel\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mon[^.]*-misc\.fqnovel\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mon[^.]*-misc-[^.]*\.fqnovel\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}abtest[^.]*-misc\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}abtest[^.]*-misc-[^.]*\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk[^.]*-normal-[^.]*\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk-bu\.bytedance\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mssdk\.volces\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}apmplus\.volces\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}toblog\.volceapplog\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}feedback-c\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}timon\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mon\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}log\.zijieapi\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}.*applog\.zijieapi\.com.*$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}mon\.snssdk\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}log\.snssdk\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}extlog\.snssdk\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}bds\.snssdk\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}toblog\.ctobsnssdk\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-misc-lf\.amemv\.com$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}[^.]*-applog-[^.]*\.amemv\.com$,${args.bytedance_log_policy}
-- AND,((${args.bytedance_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(AND,((NETWORK,udp),(DST-PORT,443)))),REJECT
-- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,8658)),REJECT
-- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,8900)),REJECT
-- AND,((${args.bytedance_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(DST-PORT,9681)),REJECT
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-REGEX,^tnc[0-9]*-.*\.(zijieapi|snssdk|toutiaoapi|bytedance|amemv)\.com(\..*)?$)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-REGEX,^([a-z0-9.-]+\.)?dig\.bdurl\.net(\..*)?$)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,httpdns.volcengineapi.com)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.36.166.0/24,no-resolve)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,113.142.25.50/32,no-resolve)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,8.134.241.67/32,no-resolve)),${args.bytedance_httpdns_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,240e:978:d04:2002::/64,no-resolve)),${args.bytedance_httpdns_policy}
-- DOMAIN-REGEX,${args.bytedance_core_filter}ads[0-9]*-normal.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_core_filter}polaris[0-9]*-.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_core_filter}([a-z0-9.-]+\.)?(pglstatp-toutiao|pangolin-sdk-toutiao|pangolin-sdk-toutiao-b|pangolin|pangle|ctobsnssdk|bytedance-ads|bytead)\.(com|cn|net)(\..*)?$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_core_filter}.*(pangolin|pglstatp|bytead|ad-sign|ads-normal).*\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*toutiaocloud\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*toutiaocloud\.net$,REJECT,pre-matching
+- DOMAIN-REGEX,^[^.]*applog\.fqnovel\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^[^.]*applog-[^.]*\.fqnovel\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mon[^.]*-misc\.fqnovel\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mon[^.]*-misc-[^.]*\.fqnovel\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^abtest[^.]*-misc\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^abtest[^.]*-misc-[^.]*\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mssdk\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mssdk[^.]*-normal-[^.]*\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mssdk-bu\.bytedance\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mssdk\.volces\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^apmplus\.volces\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^toblog\.volceapplog\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^feedback-c\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^timon\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^mon\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^log\.zijieapi\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^.*applog\.zijieapi\.com.*$,REJECT,pre-matching
+- DOMAIN-REGEX,^mon\.snssdk\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^log\.snssdk\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^extlog\.snssdk\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^bds\.snssdk\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^toblog\.ctobsnssdk\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^[^.]*-misc-lf\.amemv\.com$,REJECT,pre-matching
+- DOMAIN-REGEX,^[^.]*-applog-[^.]*\.amemv\.com$,REJECT,pre-matching
+- AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+- DST-PORT,8658,REJECT
+- DST-PORT,8900,REJECT
+- DST-PORT,9681,REJECT
+- DOMAIN-REGEX,^tnc[0-9]*-.*\.(zijieapi|snssdk|toutiaoapi|bytedance|amemv)\.com(\..*)?$,REJECT
+- DOMAIN-REGEX,^([a-z0-9.-]+\.)?dig\.bdurl\.net(\..*)?$,REJECT
+- DOMAIN-SUFFIX,httpdns.volcengineapi.com,REJECT
+- IP-CIDR,101.36.166.0/24,REJECT,no-resolve
+- IP-CIDR,113.142.25.50/32,REJECT,no-resolve
+- IP-CIDR,8.134.241.67/32,REJECT,no-resolve
+- IP-CIDR,240e:978:d04:2002::/64,REJECT,no-resolve
+- DOMAIN-REGEX,^ads[0-9]*-normal.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^polaris[0-9]*-.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9.-]+\.)?(pglstatp-toutiao|pangolin-sdk-toutiao|pangolin-sdk-toutiao-b|pangolin|pangle|ctobsnssdk|bytedance-ads|bytead)\.(com|cn|net)(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^.*(pangolin|pglstatp|bytead|ad-sign|ads-normal).*\.com(\..*)?$,${args.fanqienovel_ad_policy}
 - DOMAIN-REGEX,${args.bytedance_game_filter}([a-z0-9-]+\.)*dailygn\.com$,${args.fanqienovel_ad_policy}
 - DOMAIN-REGEX,${args.bytedance_game_filter}.*mgsdk.*$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*hbttl\.cn$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}.*down-update.*$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}.*leads-fe.*$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*ecomuser\.snssdk\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*byteurl\.cn$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}klink[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*quminglemei\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*daztoutiao\.cn$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*zttapk\.bscgslb\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*yingt\.fun$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*qiezibenpao\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*tianwenca\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_promo_filter}([a-z0-9-]+\.)*app-analytics-services\.com$,${args.fanqienovel_ad_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}(rt)?log[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel|bytedance)\.com(\..*)?$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}logbk\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}.*mon.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}saveu[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}.*aweme-saveu.*$,${args.bytedance_log_policy}
-- DOMAIN-REGEX,${args.bytedance_log_filter}([a-z0-9-]+\.)*live-player-log-service\.bytedance\.com$,${args.bytedance_log_policy}
-- AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,dig.zjurl.cn)),${args.bytedance_httpdns_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*hbttl\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^.*down-update.*$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^.*leads-fe.*$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*ecomuser\.snssdk\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*byteurl\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^klink[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*quminglemei\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*daztoutiao\.cn$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*zttapk\.bscgslb\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*yingt\.fun$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*qiezibenpao\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*tianwenca\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*app-analytics-services\.com$,${args.fanqienovel_ad_policy}
+- DOMAIN-REGEX,^(rt)?log[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel|bytedance)\.com(\..*)?$,REJECT,pre-matching
+- DOMAIN-REGEX,^logbk\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,REJECT,pre-matching
+- DOMAIN-REGEX,^.*mon.*\.(zijieapi|snssdk|fqnovel|amemv)\.com(\..*)?$,REJECT,pre-matching
+- DOMAIN-REGEX,^saveu[0-9]*-.*\.(amemv|zijieapi|snssdk|fqnovel)\.com(\..*)?$,REJECT,pre-matching
+- DOMAIN-REGEX,^.*aweme-saveu.*$,REJECT,pre-matching
+- DOMAIN-REGEX,^([a-z0-9-]+\.)*live-player-log-service\.bytedance\.com$,REJECT,pre-matching
+- DOMAIN,dig.zjurl.cn,REJECT
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
-- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
-- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
-- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
-- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,as.xiaojukeji.com)),REJECT,pre-matching
-- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwp.xiaojukeji.com)),REJECT,pre-matching
-- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwpgz.diditaxi.com.cn)),REJECT,pre-matching
+- AND,((IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- DOMAIN,as.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN,gwp.xiaojukeji.com,REJECT,pre-matching
+- DOMAIN,gwpgz.diditaxi.com.cn,REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
-- AND,((${args.goofish_amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track
 - DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.124.19.122/32,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,103.224.222.208/32,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.21/32,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.25/32,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.70/32,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,2402:db40:5100:1011::5/128,no-resolve)),REJECT-NO-DROP,pre-matching
-- AND,((${args.jd_tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
-- AND,((${args.jd_tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
-- AND,((DOMAIN,dns.jd.com),(${args.jd_httpdns_policy}
-- AND,((DOMAIN,httpdns.jdcloud.com),(${args.jd_httpdns_policy}
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve,pre-matching
+- IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve,pre-matching
+- IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve,pre-matching
+- IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve,pre-matching
+- IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve,pre-matching
+- IP-CIDR,2402:db40:5100:1011::5/128,REJECT-NO-DROP,no-resolve,pre-matching
+- AND,((DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
+- AND,((DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
+- DOMAIN,dns.jd.com,REJECT-NO-DROP,pre-matching
+- DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP,pre-matching
+- AND,((DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
 - DOMAIN-SUFFIX,jzt.jd.com,REJECT,pre-matching
 - DOMAIN-SUFFIX,img-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.3.cn,REJECT,pre-matching
@@ -632,24 +281,24 @@ rules:
 - DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
 - DOMAIN,addata.jd.com,REJECT,pre-matching
 - DOMAIN,dsp-x.jd.com,REJECT,pre-matching
-- DOMAIN,ad.seeyouyima.com,REJECT,pre-matching
-- DOMAIN,ad-logs.seeyouyima.com,REJECT,pre-matching
-- DOMAIN,axxd.xmseeyouyima.com,REJECT,pre-matching
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-mt.meituan.com)),REJECT
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-default.meituan.com)),REJECT
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-dp.meituan.com)),REJECT
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-ps.meituan.com)),REJECT
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-wm.sankuai.com)),REJECT
-- AND,((${args.meituan_shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark.dianping.com)),REJECT
-- AND,((DOMAIN,httpdnsmultiapi.meituan.com),(${args.meituan_httpdns_policy}
-- AND,((DOMAIN,httpdnsmultiapivip.meituan.com),(${args.meituan_httpdns_policy}
-- AND,((DOMAIN,httpdns.meituan.com),(${args.meituan_httpdns_policy}
-- AND,((DOMAIN,httpdnsvip.meituan.com),(${args.meituan_httpdns_policy}
-- AND,((DOMAIN,dnspod.meituan.httpdns.qcloud.com),(${args.meituan_httpdns_policy}
-- AND,((DOMAIN,dnspod.meituan.httpdns.start.qcloud.com),(${args.meituan_httpdns_policy}
-- AND,((${args.meituan_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-WILDCARD,mquic-*.meituan.com)),REJECT
-- AND,((${args.neteasemusic_fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv4.music.163.com)),${args.neteasemusic_domain_policy},pre-matching
-- AND,((${args.neteasemusic_fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv6.music.163.com)),${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,ad.seeyouyima.com,${args.meetyou_domain_policy},pre-matching
+- DOMAIN,ad-logs.seeyouyima.com,${args.meetyou_domain_policy},pre-matching
+- DOMAIN,axxd.xmseeyouyima.com,${args.meetyou_domain_policy},pre-matching
+- DOMAIN,shark-mt.meituan.com,REJECT
+- DOMAIN,shark-default.meituan.com,REJECT
+- DOMAIN,shark-dp.meituan.com,REJECT
+- DOMAIN,shark-ps.meituan.com,REJECT
+- DOMAIN,shark-wm.sankuai.com,REJECT
+- DOMAIN,shark.dianping.com,REJECT
+- DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+- DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+- DOMAIN,httpdns.meituan.com,REJECT
+- DOMAIN,httpdnsvip.meituan.com,REJECT
+- DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+- DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+- DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
+- DOMAIN,ipv4.music.163.com,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,ipv6.music.163.com,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,iadmat.nosdn.127.net,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,iadmatapk.nosdn.127.net,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,iadmusicmat.music.126.net,${args.neteasemusic_domain_policy},pre-matching
@@ -657,13 +306,13 @@ rules:
 - DOMAIN,iad.g.163.com,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,iad.service.163.org,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,bdlog.tanx.com,${args.neteasemusic_domain_policy},pre-matching
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta-a.pinduoduo.com)),REJECT-DROP
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta.pinduoduo.com)),REJECT-DROP
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-a.pinduoduo.com)),REJECT-DROP
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-b.pinduoduo.com)),REJECT-DROP
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th.pinduoduo.com)),REJECT-DROP
-- AND,((${args.pinduoduo_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,titan.pinduoduo.com)),REJECT-DROP
-- DOMAIN,sdk.1rtb.net,REJECT,pre-matching
+- DOMAIN,ta-a.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,ta.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,th-a.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,th-b.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,th.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,titan.pinduoduo.com,${args.pinduoduo_domain_policy},pre-matching
+- DOMAIN,sdk.1rtb.net,${args.pinduoduo_domain_policy},pre-matching
 - DOMAIN,t-dsp.pinduoduo.com,REJECT,pre-matching
 - DOMAIN,video-dsp.pddpic.com,REJECT,pre-matching
 - DOMAIN,adstats.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
@@ -678,11 +327,11 @@ rules:
 - DOMAIN,tmeadquic.y.qq.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,mc.tencentmusic.com,${args.qqmusic_domain_policy},pre-matching
 - DOMAIN,monitor.music.qq.com,${args.qqmusic_domain_policy},pre-matching
-- AND,((DOMAIN,httpdns.xiaohongshu.com),(${args.rednote_httpdns_policy}
-- AND,((DOMAIN,httpdns.rnote.com),(${args.rednote_httpdns_policy}
-- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.rednote_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- DOMAIN,httpdns.xiaohongshu.com,REJECT,pre-matching
+- DOMAIN,httpdns.rnote.com,REJECT,pre-matching
+- AND,((DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track
 - DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i1.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-i2.xhscdn.com,${args.rednote_domain_policy},pre-matching
@@ -695,14 +344,14 @@ rules:
 - DOMAIN,ads-img-bak.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,ads-vp5.xhscdn.com,${args.rednote_domain_policy},pre-matching
 - DOMAIN,t-ads.xiaohongshu.com,${args.rednote_domain_policy},pre-matching
-- AND,((${args.taobao_amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track
-- DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
-- DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
-- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.weibo_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track
+- DOMAIN,adashx.m.taobao.com,${args.taobao_domain_policy},pre-matching
+- DOMAIN,h-adashx.ut.taobao.com,${args.taobao_domain_policy},pre-matching
+- AND,((DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track
 - DOMAIN-SUFFIX,alitui.weibo.com,REJECT,pre-matching
 - DOMAIN-SUFFIX,alitui.weibo.com.cn,REJECT,pre-matching
 - DOMAIN-SUFFIX,sax.sina.com.cn,REJECT,pre-matching
@@ -872,12 +521,12 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "${args.didi_activity}https://res\\.xiaojukeji\\.com/resapi/activity/(?:getMulti\\?|(?:xpget|getInsActivityV2)/?(?:\\?|$))"
+  - match: "^https://res\\.xiaojukeji\\.com/resapi/activity/(?:getMulti\\?|(?:xpget|getInsActivityV2)/?(?:\\?|$))"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "${args.didi_preload}https://res\\.xiaojukeji\\.com/resapi/activity/getPreload/?(?:\\?|$)"
+  - match: "^https://res\\.xiaojukeji\\.com/resapi/activity/getPreload/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -919,7 +568,7 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "${args.neteasemusic_delivery}https?://interface[0-9]?\\.music\\.163\\.com/x?e?api/(?:sp/flow/popup|delivery/(?:batch-)?deliver)/?(?:\\?|$)"
+  - match: "^https?://interface[0-9]?\\.music\\.163\\.com/x?e?api/(?:sp/flow/popup|delivery/(?:batch-)?deliver)/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -967,7 +616,7 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "${args.umetrip_startup_filter}https?://(?:startup|discardrp)\\.umetrip\\.com/gateway/api/umetrip/native/?(?:\\?|$)"
+  - match: "^https?://(?:startup|discardrp)\\.umetrip\\.com/gateway/api/umetrip/native/?(?:\\?|$)"
     status-code: 404
     base64: ''
   - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/wbapplua/wbpullad\\.lua(?:/?(?:\\?|$))"
@@ -1010,7 +659,6 @@ http:
     text: "{}"
   body-rewrite:
   - ^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen/?(?:\?|$) response-jq if (type == "object" and (.data | type) == "object" and (.data.ad | type) == "array") then .data.ad |= map(if type == "object" then ((if (.set | type) == "object" and (.set.setting | type) == "object" then .set.setting.display_time = 0 else . end) | (if (.creative | type) == "array" then .creative |= map(if type == "object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end
-  - ^https://m5\.amap\.com/ws/shield/scene/recommend(?:/?(?:\?|$)) response-jq if (try (${args.amap_filter_search_hints} and (.data.shadingWords | type) == "object") catch false) then .data.shadingWords = {} else . end
   - ^https://m5\.amap\.com/ws/shield/search_poi/search/sp(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.modules | has("CustomerServiceAdEntrances")) and (.data.regions.listManage | type) == "array" then del(.data.modules.CustomerServiceAdEntrances) | .data.regions.listManage |= map(select(. != "CustomerServiceAdEntrances")) else . end) catch $raw
   - '^https://info\.amap\.com/ws/shield/search/poi/detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.regions | type) == "object" then .data |= (.modules as $m | (["adStoreBigBannerModule","yellowPageAdRecommendModule"] | map(select(. as $k | $m | has($k)))) as $drop | def refs: if type == "array" then map(select(. as $k | ($drop | index($k)) == null)) else . end; del(.modules.adStoreBigBannerModule,.modules.yellowPageAdRecommendModule) | .regions |= map_values(refs) | if (.meta.half_hidden_modules | type) == "array" then .meta.half_hidden_modules |= refs else . end) else . end) catch $raw'
   - ^https://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/splash/(?:brand/list|event/list2|list|show)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "object" then .data |= del(.event_list,.preload,.show) else . end) catch $raw
@@ -1024,9 +672,9 @@ http:
   - ^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="DISCOVERY_BANNER" or .type=="DISCOVERY_COVER_BANNER") catch false) != true)) else . end) catch $raw
   - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.mec\.aristotle\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_hot} then (if (.data.data.top.keywords | type) == "array" then .data.data.top.keywords |= [] else . end) else . end) catch $raw
   - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and ((.data.banner | type) == "object" or (.data.banner | type) == "array") then del(.data.banner) else . end) catch $raw
-  - ^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (${args.didi_filter_home_banners} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end
-  - ^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (${args.didi_filter_home_banners} and type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end
-  - ^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (${args.didi_filter_benefit_card} and type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end
+  - ^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end
+  - ^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end
+  - ^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end
   - ^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.rollingBanner|type)=="array" then .data.rollingBanner=[] else . end) catch $raw
   - ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw
   - ^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw
@@ -1035,12 +683,9 @@ http:
   - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?$ response-jq . as $raw | if ${args.jd_splash_clean} and type=="object" then try (def clear_start: if type == "object" and (any(.splashImages,.startImages,.adImages,.splashAd,.images,.imagesV2,.adList; type=="array" or type=="object")) and (((has("showTimesDaily") and has("fixedDisplayTime")) or (has("showStartMins") and has("requestStartMins"))) and (has("splashImages") or has("startImages") or has("splashAd") or (has("images") and has("showStartMins")))) then reduce ["images","imagesV2","splashImages","startImages","adImages","adList","splashAd"][] as $k (.; if (.[$k]|type)=="array" then .[$k]=[] elif $k=="splashAd" and (.[$k]|type)=="object" then del(.[$k]) else . end) | reduce ["showTimesDaily","fixedDisplayTime","countdown","isNewCarousel","showStartMins","requestStartMins"][] as $k (.; (if ($k|endswith("Mins")) then 999999 else 0 end) as $v | if (.[$k]|type)=="number" then .[$k]=$v elif (.[$k]|type)=="string" and (.[$k]|test("^[0-9]+$")) then .[$k]=($v|tostring) else . end) else . end; clear_start | if (.data|type)=="object" then .data |= clear_start else . end) catch $raw else . end'
   - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
-  - ^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.meituan_filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.meituan_filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw
   - ^https://(?:edith|www|rec)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config/?(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if (.ads_groups? | type) == "array" then .ads_groups = [] else . end) | (if (.bidding_ads? | type) == "array" then .bidding_ads = [] else . end) | (if (.splash_groups? | type) == "array" then .splash_groups = [] else . end) | (if has("per_day_max_show") then .per_day_max_show = 0 else . end)) else . end
   - ^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
   - ^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
-  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end
-  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.rednote_filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end
   - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq if type == "object" and (.data? | type) == "object" then del(.data.splash, .data.loading_img) else . end
   - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'
   - '^https://m?api\.weibo\.(?:cn|com)/\d+/(?:statuses/(?:unread_hot_timeline|container_timeline(?:_hot|_topic)?)|flowlist)(?:/?(?:\?|$)) response-jq . as $raw | try (def ad: try (.mblogtypename=="广告" or .readtimetype=="adMblog" or .ads_material_info.is_ads==true or .promotion.recommend=="广告" or .content_auth_info.content_auth_title=="广告") catch false; if (.statuses | type) == "array" then .statuses |= map(select((try (ad) catch false) != true)) else . end | if (.items | type) == "array" then .items |= map(select((try ((.data | ad) or (.status | ad)) catch false) != true)) else . end) catch $raw'

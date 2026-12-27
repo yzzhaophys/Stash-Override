@@ -1,29 +1,17 @@
 name: 'Umetrip'
-desc: '航旅纵横｜启动网关、礼遇广告和首页广告区块。启动网关可能影响行程提醒，支持单独关闭。需 MitM。'
+desc: '航旅纵横｜启动网关、礼遇广告和首页广告区块。启动网关可能影响行程提醒。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Umetrip.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Umetrip.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83 · splash filters
-arguments-version: 1
-arguments:
-  startup_filter:
-    type: select
-    title: 启动网关
-    description: startup、discardrp 两个主机的 native 接口返回 404。出现启动等待或行程提醒异常时关闭。
-    default: "^"
-    options:
-    - value: "^"
-      label: 开启（默认）
-    - value: a^
-      label: 关闭
 http:
   mitm:
   - oss.umetrip.com
@@ -37,7 +25,7 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "${args.startup_filter}https?://(?:startup|discardrp)\\.umetrip\\.com/gateway/api/umetrip/native/?(?:\\?|$)"
+  - match: "^https?://(?:startup|discardrp)\\.umetrip\\.com/gateway/api/umetrip/native/?(?:\\?|$)"
     status-code: 404
     base64: ''
   script:

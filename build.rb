@@ -9,20 +9,14 @@ abort 'Missing ByteDance' unless files.include?('Override/ByteDance.stoverride')
 abort 'Empty Override directory' if files.empty?
 # Validate every routing action, including non-default select options.
 def check_filter_rules(app)
-  approved=approved_filters(app)+approved_network(app)
+  approved=approved_network(app)
+  if %w[ByteDance AdBlock].include?(app['name'])
+    fixed=shortdrama_rules.reject{|r|r.include?('args.')}
+    raise 'Missing short drama rules' unless (fixed-app.fetch('rules')).empty?
+    approved=approved+fixed
+  end
   app.fetch('rules',[]).each do |rule|
     next if approved.include?(rule)
-    if rule.start_with?('AND,')
-      prefix={'ByteDance'=>'','AdBlock'=>'bytedance_'}.fetch(app['name'])
-      original=rule.gsub('args.'+prefix,'args.')
-      raise rule unless shortdrama_rules.include?(original)
-      rule.scan(/\$\{args\.(\w+)\}/).flatten.each do |id|
-        opt=app.fetch('arguments').fetch(id)
-        allow=id.end_with?('policy') ? %w[REJECT REJECT-DROP] : %w[OR AND]
-        raise id unless opt['options'].map{|o|o['value']}==allow && opt['default']==allow.first
-      end
-      next
-    end
     kind,host,action=rule.split(',',3)
     valid_kind=%w[DOMAIN DOMAIN-SUFFIX DOMAIN-WILDCARD DOMAIN-KEYWORD DOMAIN-REGEX].include?(kind)
     raise "#{app['name']} unsupported filter: #{rule}" unless valid_kind && !host.to_s.empty? && action
@@ -50,9 +44,8 @@ files.each do |path|
   # Only reviewed upstream network filters may cross the application boundary.
   network_fields=a.select{|key,_| %w[arguments rules http script-providers].include?(key)}
   network_fields=network_fields.merge("rules"=>a["rules"]-shortdrama_rules).reject{|k,_|k=="arguments"} if name=="ByteDance"
-  if APP_DNS.key?(name)
-    network_fields['rules']=a['rules']-approved_filters(a)
-    network_fields['arguments']=a['arguments'].reject{|k,_|k=='httpdns_policy'}
+  if REVIEWED_NETWORK.key?(name)
+    network_fields['rules']=a['rules']-approved_network(a)
   end
   plain=network_fields.to_s.delete('\\').downcase
   raise "#{name}: unreviewed HTTPDNS filter" if plain.match?(/httpdns|dig\.bdurl\.net|dig\.zjurl\.cn|dns\.jd\.com/)

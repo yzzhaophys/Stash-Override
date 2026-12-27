@@ -1,59 +1,23 @@
 name: 'Amap'
-desc: '高德地图｜开屏、搜索与详情推广。精确 IP 和明文 AMDC 可独立关闭。需 MitM。'
+desc: '高德地图｜开屏、搜索与详情推广。含精确 IP 和明文 AMDC 拦截。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Amap.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83 · splash filters
-arguments-version: 1
-arguments:
-  quic_filter:
-    type: select
-    title: 专属 QUIC
-    description: 仅匹配本组域名。关闭后仍受其他复写和通用 UDP 443 策略影响。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  filter_search_hints:
-    type: switch
-    title: 过滤搜索热词
-    default: false
-  ip_filter:
-    type: select
-    title: 高德专属 IP
-    description: 仅限无域名连接的 80 和 443 端口。淘宝消息异常时可关闭对照。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  amdc_filter:
-    type: select
-    title: 高德 AMDC
-    description: 仅处理高德客户端的明文调度请求。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
 rules:
-- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track
-- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track
-- AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT
+- AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track
+- AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT,no-track
+- AND,((DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT,no-track
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
 http:
   mitm:
@@ -80,7 +44,6 @@ http:
     text: "{}"
   body-rewrite:
   - ^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen/?(?:\?|$) response-jq if (type == "object" and (.data | type) == "object" and (.data.ad | type) == "array") then .data.ad |= map(if type == "object" then ((if (.set | type) == "object" and (.set.setting | type) == "object" then .set.setting.display_time = 0 else . end) | (if (.creative | type) == "array" then .creative |= map(if type == "object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end
-  - ^https://m5\.amap\.com/ws/shield/scene/recommend(?:/?(?:\?|$)) response-jq if (try (${args.filter_search_hints} and (.data.shadingWords | type) == "object") catch false) then .data.shadingWords = {} else . end
   - ^https://m5\.amap\.com/ws/shield/search_poi/search/sp(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.modules | has("CustomerServiceAdEntrances")) and (.data.regions.listManage | type) == "array" then del(.data.modules.CustomerServiceAdEntrances) | .data.regions.listManage |= map(select(. != "CustomerServiceAdEntrances")) else . end) catch $raw
   - '^https://info\.amap\.com/ws/shield/search/poi/detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.regions | type) == "object" then .data |= (.modules as $m | (["adStoreBigBannerModule","yellowPageAdRecommendModule"] | map(select(. as $k | $m | has($k)))) as $drop | def refs: if type == "array" then map(select(. as $k | ($drop | index($k)) == null)) else . end; del(.modules.adStoreBigBannerModule,.modules.yellowPageAdRecommendModule) | .regions |= map_values(refs) | if (.meta.half_hidden_modules | type) == "array" then .meta.half_hidden_modules |= refs else . end) else . end) catch $raw'
   force-http-engine:

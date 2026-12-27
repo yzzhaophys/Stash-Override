@@ -6,26 +6,14 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Goofish.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83
-arguments-version: 1
-arguments:
-  amdc_filter:
-    type: select
-    title: 专属 AMDC
-    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
 rules:
-- AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track
 - DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
 http:
   mitm:

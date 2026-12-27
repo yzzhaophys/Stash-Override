@@ -15,8 +15,8 @@ def wave_checks
   cases=0
   apps.each do |name,app|
     prefix=name.downcase+'_'
-    args=app.fetch('arguments')
-    raise name unless app['version']=='2.0.0'
+    args=app.fetch('arguments',{})
+    raise name unless app['version'].start_with?('2.')
     args.each do |id,opt|
       renamed=all['arguments'].fetch(prefix+id)
       raise id unless renamed.merge('title'=>opt['title'])==opt
@@ -30,11 +30,11 @@ def wave_checks
     end
     domain_count+=h['mitm'].size
     opts=args.values.map{|o|o['type']=='select' ? o['options'].map{|i|i['value']} : [true,false]}
-    opts.first.product(*opts.drop(1)).each do |row|
+    (opts.empty? ? [[]] : opts.first.product(*opts.drop(1))).each do |row|
       params=args.keys.zip(row).to_h
       app.fetch('rules',[]).each do |rule|
         value=wave_render(rule,params)
-        raise value unless value.count('(')==value.count(')') && value.match?(/,REJECT(?:-DROP|-NO-DROP)?(?:,no-track|,pre-matching)?\z/)
+        raise value unless value.count('(')==value.count(')') && value.match?(/,REJECT(?:-DROP|-NO-DROP)?(?:,no-resolve)?(?:,no-track|,pre-matching)?\z/)
         raise value if value.include?('pre-matching') && value.match?(/PROTOCOL,|USER-AGENT|URL-REGEX/)
       end
       h.fetch('mock',[]).each do |r|
@@ -47,7 +47,7 @@ def wave_checks
   end
   puts "#{cases} first-wave option combinations checked across #{domain_count} host entries"
   %w[Amap JD].zip([[30,23],[5,1]]).each do |name,counts|
-    addresses=REVIEWED_NETWORK[name].join.scan(/IP-CIDR,([^,]+),no-resolve/).flatten
+    addresses=REVIEWED_NETWORK[name].join.scan(/IP-CIDR,([^,]+),(?:REJECT-NO-DROP,)?no-resolve/).flatten
     raise name unless addresses.uniq.size==counts.sum
     ips=addresses.map{|ip|IPAddr.new(ip)}
     raise name unless [32,128].map{|n|ips.count{|ip|ip.prefix==n}}==counts
@@ -63,9 +63,9 @@ def wave_checks
   ]
   tests.each do |name,key,hit,miss|
     [apps[name],all].each do |doc|
-      params=doc['arguments'].transform_values{|arg|arg['default']}
+      params=doc.fetch('arguments',{}).transform_values{|arg|arg['default']}
       id=doc==all ? name.downcase+'_'+key : key
-      ['^','a^'].each do |choice|
+      (name=='JD' ? ['^','a^'] : ['^']).each do |choice|
         params[id]=choice
         matches=doc['http']['mock'].map{|r|Regexp.new(wave_render(r['match'],params))}
         raise hit unless matches.count{|m|m.match?('https://'+hit)}==(choice=='^' ? 1 : 0)

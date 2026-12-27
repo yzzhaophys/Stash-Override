@@ -1,73 +1,31 @@
 name: 'Meituan'
-desc: '美团｜开屏图片、购物车推广横幅，搜索提示和热词可选。需 MitM。'
+desc: '美团｜开屏图片、购物车推广横幅。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MeiTuanItakeaway.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Meituan.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
 # Rule-Hub 614af83
-arguments-version: 1
-arguments:
-  httpdns_policy:
-    type: select
-    title: 专属 HTTPDNS
-    description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-    options:
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT（默认）
-    - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
-      label: REJECT-DROP
-    - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: 跟随通用配置
-  quic_filter:
-    type: select
-    title: 专属 QUIC
-    description: 拦截 mquic-*.meituan.com 的全部连接。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
-  filter_hot:
-    type: switch
-    title: 过滤搜索热词
-    default: false
-  filter_hints:
-    type: switch
-    title: 过滤搜索提示
-    default: false
-  shark_filter:
-    type: select
-    title: Shark 专属通道
-    description: 按上游限制美团、外卖和点评的共享通道，可能影响消息。
-    default: OR
-    options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
 rules:
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-mt.meituan.com)),REJECT
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-default.meituan.com)),REJECT
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-dp.meituan.com)),REJECT
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-ps.meituan.com)),REJECT
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-wm.sankuai.com)),REJECT
-- AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark.dianping.com)),REJECT
-- AND,((DOMAIN,httpdnsmultiapi.meituan.com),(${args.httpdns_policy}
-- AND,((DOMAIN,httpdnsmultiapivip.meituan.com),(${args.httpdns_policy}
-- AND,((DOMAIN,httpdns.meituan.com),(${args.httpdns_policy}
-- AND,((DOMAIN,httpdnsvip.meituan.com),(${args.httpdns_policy}
-- AND,((DOMAIN,dnspod.meituan.httpdns.qcloud.com),(${args.httpdns_policy}
-- AND,((DOMAIN,dnspod.meituan.httpdns.start.qcloud.com),(${args.httpdns_policy}
-- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-WILDCARD,mquic-*.meituan.com)),REJECT
+- DOMAIN,shark-mt.meituan.com,REJECT
+- DOMAIN,shark-default.meituan.com,REJECT
+- DOMAIN,shark-dp.meituan.com,REJECT
+- DOMAIN,shark-ps.meituan.com,REJECT
+- DOMAIN,shark-wm.sankuai.com,REJECT
+- DOMAIN,shark.dianping.com,REJECT
+- DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+- DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+- DOMAIN,httpdns.meituan.com,REJECT
+- DOMAIN,httpdnsvip.meituan.com,REJECT
+- DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+- DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
+- DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT
 http:
   mitm:
   - mop.meituan.com
@@ -76,7 +34,6 @@ http:
   body-rewrite:
   - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
-  - ^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw
   mock:
   - match: "^https?://(?:apimobile|mop)\\.meituan\\.com/api/v\\d+/(?:(?:openscreen|appstatus)\\?ad(?:=|&|$)|startpicture/?(?:\\?|$))"
     status-code: 200

@@ -37,13 +37,14 @@ end
    hosts.each{|host|raise host unless doc['rules'].count{|r|r.start_with?("DOMAIN,#{host},")}==1}
    next
   end
-  key=(doc==single ? '' : name.downcase+'_')+{'Pinduoduo'=>'gateway_filter','Meituan'=>'shark_filter'}.fetch(name,'amdc_filter')
-  token='$'+'{args.'+key+'}'
-  group=doc['rules'].select{|r|r.include?(token)}
-  raise key unless group.size==count && doc['arguments'][key]['default']=='OR'
-  %w[OR AND].each do |op|
-   group.each{|r|raise key unless r.sub(token,op).start_with?("AND,((#{op},((NETWORK,TCP),(NETWORK,UDP))),")}
+  group=case name
+  when 'Taobao','Goofish'
+    ua=name=='Taobao' ? '%E6%B7%98%E5%AE%9D' : '%E9%97%B2%E9%B1%BC'
+    doc['rules'].select{|r|r.include?("USER-AGENT,#{ua}") && r.include?('/amdc/mobileDispatch')}
+  when 'Meituan' then doc['rules'].grep(/^DOMAIN,shark[.-].*,REJECT$/)
+  when 'Pinduoduo' then doc['rules'].grep(/^DOMAIN,(ta|th|titan)[^,]*\.pinduoduo\.com,.*domain_policy\},pre-matching$/)
   end
+  raise name unless group.size==count
  end
 end
-puts 'Waves 2 and 3: standalone and combined mock, jq, domain and switch checks passed'
+puts 'Waves 2 and 3: mocks, jq and dedicated filters passed'

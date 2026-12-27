@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Pinduoduo.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '2.0.0'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -14,24 +14,24 @@ version: '2.0.0'
 # Rule-Hub 614af83
 arguments-version: 1
 arguments:
-  gateway_filter:
+  domain_policy:
     type: select
-    title: 专属网关
-    description: 按上游阻断 ta、th 和 Titan 网关，可能影响消息和刷新。
-    default: OR
+    title: 广告域建连前拦截策略
+    description: 对拼多多广告追踪及 1RTB 域名的建连前处理方式；默认静默丢弃减少重试。
+    default: REJECT-DROP
     options:
-    - value: OR
-      label: 开启（默认）
-    - value: AND
-      label: 关闭
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
 rules:
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta-a.pinduoduo.com)),REJECT-DROP
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta.pinduoduo.com)),REJECT-DROP
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-a.pinduoduo.com)),REJECT-DROP
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-b.pinduoduo.com)),REJECT-DROP
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th.pinduoduo.com)),REJECT-DROP
-- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,titan.pinduoduo.com)),REJECT-DROP
-- DOMAIN,sdk.1rtb.net,REJECT,pre-matching
+- DOMAIN,ta-a.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,ta.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,th-a.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,th-b.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,th.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,titan.pinduoduo.com,${args.domain_policy},pre-matching
+- DOMAIN,sdk.1rtb.net,${args.domain_policy},pre-matching
 - DOMAIN,t-dsp.pinduoduo.com,REJECT,pre-matching
 - DOMAIN,video-dsp.pddpic.com,REJECT,pre-matching
 http:
