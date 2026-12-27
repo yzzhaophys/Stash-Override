@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-27 · General 2.1.0
+
+恢复旧版 STUN 和 UDP 443 固定拒绝规则，增加 QUIC 协议匹配。移除参数、日志与 DNS 覆盖、通用 HTTPDNS 规则及 IPv6 规则集替换。更新前请检查主配置的 IPv6 和 HTTPDNS 策略。
+
 ## 2026-12-27 · 第二、第三批开屏过滤 2.0.0
 
 对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash) 的应用规则与 SplashAdGuard，保留原有选项。可从 [836cd71](https://github.com/yzzhaophys/Stash-Override/tree/836cd71) 回退。

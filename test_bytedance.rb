@@ -77,14 +77,15 @@ def rendered_rules(doc,params)
   doc['rules'].map{|r|r.gsub(/\$\{args\.(\w+)\}/){params.fetch($1)}}
 end
 general=load_override('System/General.stoverride')
-raise unless general['rules'].size==4 && general['rule-providers']['R-ipv6-all']['payload']==['${args.ipv6_range}']
-raise unless general['arguments']['ipv6_range']['options'].map{|x|x['value']}==%w[::/0 2001:db8::1/128]
-[general,bd].each do |doc|
+raise unless (general.keys-%w[name desc author category icon homepage openUrl date version script rules]).empty?
+raise unless general['script']=={'shortcuts'=>{'quic'=>"network == 'udp' and dst_port == 443"}}
+raise unless general['rules']==%w[PROTOCOL,STUN,REJECT,no-track PROTOCOL,QUIC,REJECT,no-track SCRIPT,quic,REJECT,no-track DOMAIN-KEYWORD,stun,REJECT,no-track]
+puts 'General: STUN, QUIC and UDP 443 only'
+[bd].each do |doc|
   args=doc['arguments']
   defaults=args.transform_values{|o|o['default']}
   raise unless defaults['httpdns_policy']=='REJECT'
-  raise unless defaults['ipv6_range']=='::/0' if doc==general
-  keys=doc==general ? args.keys : args.keys.drop(6)
+  keys=args.keys.drop(6)
   options=keys.map{|k|args[k]['options'].map{|o|o['value']}}
   rows=options.first.product(*options.drop(1))
   rows.each do |values|
@@ -103,10 +104,6 @@ raise unless general['arguments']['ipv6_range']['options'].map{|x|x['value']}==%
       elsif r.start_with?('DOMAIN-REGEX,')
         Regexp.new(r.split(',')[1])
       end
-    end
-    if doc==general
-      raise unless rendered.first=="RULE-SET,R-httpdns-cn,#{params['httpdns_policy']}"
-      next
     end
     raise unless rendered.grep(/NETWORK,TCP/).size==12
     patterns=rendered.grep(/^DOMAIN-REGEX,/).map{|r|Regexp.new(r.split(',')[1])}
