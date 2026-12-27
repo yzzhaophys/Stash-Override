@@ -70,3 +70,56 @@ def splash_checks
   puts "#{checks} splash mock checks and RedNote jq checks passed"
 end
 splash_checks
+
+# Verify both the standalones and the collection, including shared API exclusions.
+def second_round_checks
+  bundle=YAML.safe_load(File.read('Collection/AdBlock.stoverride'))['http']
+  count=0
+  check=lambda do |name,cases|
+    standalone=YAML.safe_load(File.read("Override/#{name}.stoverride"))['http']
+    cases.each do |target,expected|
+      %w[http https].each do |scheme|
+        url="#{scheme}://#{target}"
+        expected_for_url = (scheme=="http" && name=="NetEaseMusic" && expected=={}) ? nil : expected
+        [standalone,bundle].each do |http|
+          hits=http.fetch('mock',[]).select{|row| Regexp.new(row.fetch('match')).match?(url)}
+          raise url unless hits.size==(expected_for_url.nil? ? 0 : 1)
+          if expected_for_url
+            raise url unless http['mitm'].include?(target.split('/').first)
+            hit=hits.first
+            if expected==:gif
+              raise url unless Base64.strict_decode64(hit['base64']).start_with?('GIF')
+            elsif expected==:reject
+              raise url unless hit['status-code']==404
+            else
+              raise url unless hit['status-code']==200 && JSON.parse(hit['text'])==expected
+            end
+          end
+          count+=1
+        end
+      end
+    end
+  end
+  check.call('JD',{
+    'm.360buyimg.com/mobilecms/s1080x1920_jfs/test.jpg'=>:gif,
+    'storage.360buyimg.com/material-video/video/a.mp4'=>:reject,
+    'storage.360buyimg.com/material-video/video_detail/a.mp4'=>nil,
+    'api.m.jd.com/client.action?'=>nil,'api.m.jd.com/client.action?functionId=login'=>nil,
+    'm.360buyimg.com/mobilecms/s800x800_jfs/a.jpg'=>nil})
+  root='interface.music.163.com/'
+  empty={'code'=>200,'ads'=>{}}
+  check.call('NetEaseMusic',{
+    root+'api/ad/get'=>empty,root+'api/ad/get/?x=1'=>empty,
+    root+'api/ad/get?x=1'=>empty,root+'api/ad/getExtra'=>{},
+    root+'api/ad'=>{},root+'api/ad/other'=>{},root+'eapi/ad/get'=>{},
+    root+'weapi/song/detail'=>nil,root+'api/advert'=>nil,root+'eapi/delivery/deliver'=>nil,
+    'interface3.music.163.com/eapi/ad/listening/rights'=>nil})
+  check.call('Umetrip',{'oss.umetrip.com/fs/advert/polite?x=1'=>{},
+    'oss.umetrip.com/fs/advert/politeExtra'=>nil,
+    'startup.umetrip.com/gateway/api/umetrip/native'=>nil,
+    'discardrp.umetrip.com/gateway/api/umetrip/native'=>nil})
+  check.call('DiDi',%w[getMulti xpget getInsActivityV2 getPreload].map{|p|
+    ["res.xiaojukeji.com/resapi/activity/#{p}?x=1",nil]}.to_h)
+  puts "#{count} second-round mock and exclusion checks passed"
+end
+second_round_checks
