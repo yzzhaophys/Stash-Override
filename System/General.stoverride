@@ -1,12 +1,18 @@
 name: 'General'
-desc: '仅拒绝 STUN、含 stun 的域名、QUIC 和 UDP 443。'
+desc: '保留 error 日志和腾讯、阿里 DoH，仅拒绝 STUN、含 stun 的域名、QUIC 和 UDP 443。'
 author: yzzhao
 category: System
 icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/System/General.stoverride
 date: '2026-12-27'
-version: '2.1.0'
+version: '2.1.1'
+
+log-level: error #!replace
+dns:
+  nameserver: #!replace
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
 
 script:
   shortcuts:

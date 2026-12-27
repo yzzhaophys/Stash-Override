@@ -77,7 +77,8 @@ def rendered_rules(doc,params)
   doc['rules'].map{|r|r.gsub(/\$\{args\.(\w+)\}/){params.fetch($1)}}
 end
 general=load_override('System/General.stoverride')
-raise unless (general.keys-%w[name desc author category icon homepage openUrl date version script rules]).empty?
+raise unless (general.keys-%w[name desc author category icon homepage openUrl date version log-level dns script rules]).empty?
+raise unless general['log-level']=='error' && general['dns']=={'nameserver'=>%w[https://doh.pub/dns-query https://dns.alidns.com/dns-query]}
 raise unless general['script']=={'shortcuts'=>{'quic'=>"network == 'udp' and dst_port == 443"}}
 raise unless general['rules']==%w[PROTOCOL,STUN,REJECT,no-track PROTOCOL,QUIC,REJECT,no-track SCRIPT,quic,REJECT,no-track DOMAIN-KEYWORD,stun,REJECT,no-track]
 puts 'General: STUN, QUIC and UDP 443 only'
