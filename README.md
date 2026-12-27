@@ -14,7 +14,7 @@
 |---|---|---|
 | [General · STUN、QUIC 与 UDP 443](System/General.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) |
 
-General 2.1.1 固定使用 REJECT，拒绝 STUN、域名包含 stun 的请求、可识别的 QUIC 和所有 UDP 443 流量。旧版 quic 快捷脚本匹配 UDP 443，包含非 QUIC 流量。TCP 443 不受端口规则影响。请放在应用复写下方。
+General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UDP 443 流量。UDP 443 使用原生端口规则，包含非 QUIC 流量。TCP 443 不受端口规则影响。请放在应用复写下方。
 
 保留 error 日志等级及腾讯、阿里 DoH，通用 HTTPDNS 和 IPv6 由主配置管理。原先通过 General 放行 IPv6 的设备会恢复主配置策略。ByteDance 的独立选项保持不变。
 
@@ -80,7 +80,7 @@ ByteDance 2.0.0 合并了 [nethao 的 38 条上游规则](https://github.com/net
 
 应用复写已采用的专项规则按上游当前版本确定默认状态。上游有开关时沿用其默认值，直接生效的规则默认开启，注释掉或默认停用的规则保持停用。上游更新时逐项核对，记录来源版本及默认值变化。每类保留独立关闭选项，明确标注域名、端口或地址范围及跨应用影响。新增规则先核对上游用途、共享地址和正常业务回退，记录实测情况。单份和合集使用相同默认值。沿用原参数键和选项值，尊重用户已有选择。
 
-主配置管理分流、出口、PCDN 与通用拒绝。通用 HTTPDNS 和 IPv6 由主配置管理。General 保留 error 日志等级和腾讯、阿里 DoH，仅拒绝 STUN、含 stun 的域名、QUIC 和 UDP 443。应用复写可保留经审查的上游专属 HTTPDNS、QUIC、端口和 IP 拒绝规则，须提供独立控制，说明跨应用影响。禁止引入业务直连或指定代理。
+主配置管理分流、出口、PCDN 与通用拒绝。通用 HTTPDNS 和 IPv6 由主配置管理。General 保留 error 日志等级和腾讯、阿里 DoH，仅拒绝 STUN、QUIC 和 UDP 443。应用复写可保留经审查的上游专属 HTTPDNS、QUIC、端口和 IP 拒绝规则，须提供独立控制，说明跨应用影响。禁止引入业务直连或指定代理。
 
 应用专属 HTTPDNS 的启停沿用上游。私人版当前保留普通 REJECT 和 REJECT-DROP 策略选项。关闭专项过滤后继续按其他规则匹配。
 
