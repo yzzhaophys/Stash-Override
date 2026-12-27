@@ -1,0 +1,29 @@
+{
+  "Amap": [
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track",
+    "AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch(?:\\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track"
+  ],
+  "DiDi": [
+    "AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT",
+    "AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT",
+    "AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,as.xiaojukeji.com)),REJECT,pre-matching",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwp.xiaojukeji.com)),REJECT,pre-matching",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwpgz.diditaxi.com.cn)),REJECT,pre-matching"
+  ],
+  "NetEaseMusic": [
+    "AND,((${args.fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv4.music.163.com)),${args.domain_policy},pre-matching",
+    "AND,((${args.fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv6.music.163.com)),${args.domain_policy},pre-matching"
+  ],
+  "JD": [
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.124.19.122/32,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,103.224.222.208/32,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.21/32,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.25/32,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.70/32,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,2402:db40:5100:1011::5/128,no-resolve)),REJECT-NO-DROP,pre-matching",
+    "AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track",
+    "AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track"
+  ]
+}

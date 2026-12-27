@@ -4,7 +4,7 @@
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
-desc: 24 份去广告复写，涉及 62 个 HTTPS 解密主机。勿与单份重复启用。
+desc: 24 份去广告复写，涉及 79 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
 arguments-version: 1
@@ -23,6 +23,26 @@ arguments:
     type: switch
     title: Amap · 过滤搜索热词
     default: false
+  amap_ip_filter:
+    type: select
+    title: Amap · 高德专属 IP
+    description: 仅限无域名连接的 80 和 443 端口。淘宝消息异常时可关闭对照。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  amap_amdc_filter:
+    type: select
+    title: Amap · 高德 AMDC
+    description: 仅处理高德客户端的明文调度请求。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   bilibili_quic_filter:
     type: select
     title: Bilibili · 专属 QUIC
@@ -180,14 +200,56 @@ arguments:
     title: DiDi · 过滤个人页福利推广
     default: true
     description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  didi_port_filter:
+    type: select
+    title: DiDi · 专项端口
+    description: 仅拦截三个上游 ASN 的 TCP 25641，可能影响其他应用。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  didi_gateway_filter:
+    type: select
+    title: DiDi · 推广通道
+    description: 拒绝 as、gwp 和 gwpgz 三个主机。叫车或消息异常时关闭。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  didi_activity:
+    type: select
+    title: DiDi · 启动活动
+    description: 模拟 getMulti、xpget、getInsActivityV2 的空响应。可能影响优惠券或活动。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  didi_preload:
+    type: select
+    title: DiDi · 活动预加载
+    description: 仅模拟 getPreload。保留行程通知和 mget 业务响应。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
   jd_httpdns_policy:
     type: select
     title: JD · 专属 HTTPDNS
     description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
     options:
+    - label: 上游立即拒绝（默认）
+      value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
     - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT（默认）
+      label: REJECT
     - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
       label: REJECT-DROP
     - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
@@ -202,6 +264,41 @@ arguments:
       label: 开启（默认）
     - value: AND
       label: 关闭
+  jd_ip_filter:
+    type: select
+    title: JD · 专属 IP
+    description: 五个 IPv4 与一个 IPv6 地址。106.39.206.70 与微信规则集重叠，影响不限于京东。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  jd_image_filter:
+    type: select
+    title: JD · 开屏图片和视频
+    description: 匹配 mobilecms 图像尺寸和 material-video/video 目录。共用素材也可能被过滤。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  jd_tls_filter:
+    type: select
+    title: JD · 京东私有 TLS
+    description: 仅 api.m.jd.com 与 beta-api.m.jd.com 的 TLS 443。请先开启 MitM，接口异常时关闭本项。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  jd_splash_clean:
+    type: switch
+    title: JD · 开屏配置净化
+    description: 仅处理开屏及广告配置字段。关闭此项不移除三个共享 API 主机的解密。
+    default: true
   meituan_httpdns_policy:
     type: select
     title: Meituan · 专属 HTTPDNS
@@ -232,6 +329,36 @@ arguments:
     type: switch
     title: Meituan · 过滤搜索提示
     default: false
+  neteasemusic_domain_policy:
+    type: select
+    title: NetEaseMusic · 广告域建连前拦截策略
+    description: 对广告素材、双栈备用域名和统计域名选择拒绝方式。
+    default: REJECT-DROP
+    options:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
+  neteasemusic_delivery:
+    type: select
+    title: NetEaseMusic · 广告投放与弹窗
+    description: 过滤 delivery 与 sp/flow/popup。激励广告无法加载时可关闭。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  neteasemusic_fallback_filter:
+    type: select
+    title: NetEaseMusic · 双栈备用域名
+    description: 拦截 ipv4 和 ipv6 两个备用主机，播放异常时可关闭。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
   qqmusic_domain_policy:
     type: select
     title: QQMusic · 广告域建连前拦截策略
@@ -282,6 +409,16 @@ arguments:
       label: 静默丢弃（推荐）
     - value: REJECT
       label: 立即拒绝
+  umetrip_startup_filter:
+    type: select
+    title: Umetrip · 启动网关
+    description: startup、discardrp 两个主机的 native 接口返回 404。出现启动等待或行程提醒异常时关闭。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
   weibo_quic_filter:
     type: select
     title: Weibo · 专属 QUIC
@@ -293,6 +430,9 @@ arguments:
     - value: AND
       label: 关闭
 rules:
+- AND,((${args.amap_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track
+- AND,((${args.amap_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,2401:b180:7003::f8/128,no-resolve),(IP-CIDR,2401:b180:7003::10e/128,no-resolve),(IP-CIDR,2401:b180:7003::110/128,no-resolve),(IP-CIDR,2401:b180:7003::12e/128,no-resolve),(IP-CIDR,2401:b180:7003::13f/128,no-resolve),(IP-CIDR,2401:b180:7003::178/128,no-resolve),(IP-CIDR,2401:b180:7003::17b/128,no-resolve),(IP-CIDR,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR,2401:b180:7003::216/128,no-resolve),(IP-CIDR,2401:b180:7003::24a/128,no-resolve),(IP-CIDR,2401:b180:7003::26b/128,no-resolve),(IP-CIDR,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR,2401:b180:7003::334/128,no-resolve),(IP-CIDR,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR,2401:b180:7003::45d/128,no-resolve),(IP-CIDR,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR,2408:4001:f00::113b/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track
+- AND,((${args.amap_amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,AMapiPhone*)),REJECT,no-track
 - AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT
 - AND,((${args.amap_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,amap.com),(AND,((NETWORK,UDP),(DST-PORT,443)))),REJECT
 - DOMAIN,optimus-ads.amap.com,REJECT,pre-matching
@@ -420,16 +560,30 @@ rules:
 - AND,((${args.bytedance_httpdns_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,dig.zjurl.cn)),${args.bytedance_httpdns_policy}
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
+- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.didi_port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,as.xiaojukeji.com)),REJECT,pre-matching
+- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwp.xiaojukeji.com)),REJECT,pre-matching
+- AND,((${args.didi_gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwpgz.diditaxi.com.cn)),REJECT,pre-matching
 - DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
 - DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.124.19.122/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,103.224.222.208/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.21/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.25/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.70/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,2402:db40:5100:1011::5/128,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.jd_tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
+- AND,((${args.jd_tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
 - AND,((DOMAIN,dns.jd.com),(${args.jd_httpdns_policy}
 - AND,((DOMAIN,httpdns.jdcloud.com),(${args.jd_httpdns_policy}
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
-- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.jd_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
 - DOMAIN-SUFFIX,jzt.jd.com,REJECT,pre-matching
 - DOMAIN-SUFFIX,img-x.jd.com,REJECT,pre-matching
 - DOMAIN,ad.3.cn,REJECT,pre-matching
@@ -446,12 +600,15 @@ rules:
 - AND,((DOMAIN,dnspod.meituan.httpdns.qcloud.com),(${args.meituan_httpdns_policy}
 - AND,((DOMAIN,dnspod.meituan.httpdns.start.qcloud.com),(${args.meituan_httpdns_policy}
 - AND,((${args.meituan_quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-WILDCARD,mquic-*.meituan.com)),REJECT
-- DOMAIN,iadmusicmat.music.126.net,REJECT,pre-matching
-- DOMAIN,iad.g.163.com,REJECT,pre-matching
-- DOMAIN,iadmat.nosdn.127.net,REJECT,pre-matching
-- DOMAIN,iadmatapk.nosdn.127.net,REJECT,pre-matching
-- DOMAIN,iadmusicmatvideo.music.126.net,REJECT,pre-matching
-- DOMAIN,iad.service.163.org,REJECT,pre-matching
+- AND,((${args.neteasemusic_fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv4.music.163.com)),${args.neteasemusic_domain_policy},pre-matching
+- AND,((${args.neteasemusic_fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv6.music.163.com)),${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iadmat.nosdn.127.net,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iadmatapk.nosdn.127.net,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iadmusicmat.music.126.net,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iadmusicmatvideo.music.126.net,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iad.g.163.com,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,iad.service.163.org,${args.neteasemusic_domain_policy},pre-matching
+- DOMAIN,bdlog.tanx.com,${args.neteasemusic_domain_policy},pre-matching
 - DOMAIN,sdk.1rtb.net,REJECT,pre-matching
 - DOMAIN,t-dsp.pinduoduo.com,REJECT,pre-matching
 - DOMAIN,video-dsp.pddpic.com,REJECT,pre-matching
@@ -510,6 +667,8 @@ http:
   - amap-aos-info-nogw.amap.com
   - m5.amap.com
   - info.amap.com
+  - render.amap.com
+  - ai.amap.com
   - s3gw.cmbimg.com
   - app.bilibili.com
   - app.biliapi.net
@@ -538,9 +697,22 @@ http:
   - g-acs.m.goofish.com
   - m.360buyimg.com
   - storage.360buyimg.com
+  - api.m.jd.com
+  - beta-api.m.jd.com
+  - squnit-api.m.jd.com
   - mop.meituan.com
   - apimobile.meituan.com
   - interface.music.163.com
+  - interface0.music.163.com
+  - interface1.music.163.com
+  - interface2.music.163.com
+  - interface3.music.163.com
+  - interface4.music.163.com
+  - interface5.music.163.com
+  - interface6.music.163.com
+  - interface7.music.163.com
+  - interface8.music.163.com
+  - interface9.music.163.com
   - api.pinduoduo.com
   - api.yangkeduo.com
   - ad.12306.cn
@@ -557,6 +729,8 @@ http:
   - oss.umetrip.com
   - home.umetrip.com
   - umehome.umetrip.com
+  - startup.umetrip.com
+  - discardrp.umetrip.com
   - bootpreload.uve.weibo.com
   - bootrealtime.uve.weibo.com
   - sdkapp.uve.weibo.com
@@ -576,6 +750,11 @@ http:
       Content-Type: application/json; charset=utf-8
     text: "{}"
   - match: "^https://m5\\.amap\\.com/ws/shield/search_poi/tips_adv(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://(?:render\\.amap\\.com/ws/render/api/data|ai\\.amap\\.com/v1/ai_rec/nav_start)/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -616,6 +795,16 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
+  - match: "${args.didi_activity}https://res\\.xiaojukeji\\.com/resapi/activity/(?:getMulti\\?|(?:xpget|getInsActivityV2)/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "${args.didi_preload}https://res\\.xiaojukeji\\.com/resapi/activity/getPreload/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
   - match: "^https://keapi\\.fenbi\\.com/app/(?:iphone|ipad)/position_resource/get_(?:tiku_)?banners(?:/?(?:\\?|$))"
     status-code: 200
     headers:
@@ -626,20 +815,25 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "^https?://m\\.360buyimg\\.com/mobilecms/s(?:720x1280|1080x1920|1080x2340|1080x2400|1125x2436|1170x2532|1179x2556|1206x2622|1242x2208|1242x2688|1284x2778|1290x2796|1320x2868)_jfs(?:/|\\?|$)"
+  - match: "${args.jd_image_filter}https?://m\\.360buyimg\\.com/mobilecms/s\\d{3,4}x(?:1[5-9]\\d{2}|[2-9]\\d{3})_jfs(?:/|\\?|$)"
     status-code: 200
     headers:
       Content-Type: image/gif
     base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
-  - match: "^https?://storage\\.360buyimg\\.com/material-video/video/[^?#]+"
+  - match: "${args.jd_image_filter}https?://storage\\.360buyimg\\.com/material-video/video/[^?#]+"
     status-code: 404
     base64: ''
-  - match: "^https?://interface\\.music\\.163\\.com/api/ad/get/?(?:\\?|$)"
+  - match: "^https?://interface[0-9]?\\.music\\.163\\.com/api/ad/get/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
     text: '{"code":200,"ads":{}}'
-  - match: "^https://interface\\.music\\.163\\.com/(?:api/ad(?!/get/?(?:\\?|$))|(?:eapi|weapi|xapi|xeapi)/ad)(?:/|\\?|$)"
+  - match: "^https?://interface[0-9]?\\.music\\.163\\.com/(?:api/ad(?!/get/?(?:\\?|$))|(?:eapi|weapi|xapi|xeapi)/ad)(?:/|\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "${args.neteasemusic_delivery}https?://interface[0-9]?\\.music\\.163\\.com/x?e?api/(?:sp/flow/popup|delivery/(?:batch-)?deliver)/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -684,6 +878,9 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
+  - match: "${args.umetrip_startup_filter}https?://(?:startup|discardrp)\\.umetrip\\.com/gateway/api/umetrip/native/?(?:\\?|$)"
+    status-code: 404
+    base64: ''
   - match: "^https://(?:bootpreload|bootrealtime|sdkapp|wbapp)\\.uve\\.weibo\\.com/wbapplua/wbpullad\\.lua(?:/?(?:\\?|$))"
     status-code: 200
     headers:
@@ -715,7 +912,7 @@ http:
       Content-Type: application/json; charset=utf-8
     text: "{}"
   body-rewrite:
-  - ^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen(?:/?(?:\?|$)) response-jq if (try ((.data.ad | type) == "array") catch false) then .data.ad = [] else . end
+  - ^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen/?(?:\?|$) response-jq if (type == "object" and (.data | type) == "object" and (.data.ad | type) == "array") then .data.ad |= map(if type == "object" then ((if (.set | type) == "object" and (.set.setting | type) == "object" then .set.setting.display_time = 0 else . end) | (if (.creative | type) == "array" then .creative |= map(if type == "object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end
   - ^https://m5\.amap\.com/ws/shield/scene/recommend(?:/?(?:\?|$)) response-jq if (try (${args.amap_filter_search_hints} and (.data.shadingWords | type) == "object") catch false) then .data.shadingWords = {} else . end
   - ^https://m5\.amap\.com/ws/shield/search_poi/search/sp(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.modules | has("CustomerServiceAdEntrances")) and (.data.regions.listManage | type) == "array" then del(.data.modules.CustomerServiceAdEntrances) | .data.regions.listManage |= map(select(. != "CustomerServiceAdEntrances")) else . end) catch $raw
   - '^https://info\.amap\.com/ws/shield/search/poi/detail(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.modules | type) == "object" and (.data.regions | type) == "object" then .data |= (.modules as $m | (["adStoreBigBannerModule","yellowPageAdRecommendModule"] | map(select(. as $k | $m | has($k)))) as $drop | def refs: if type == "array" then map(select(. as $k | ($drop | index($k)) == null)) else . end; del(.modules.adStoreBigBannerModule,.modules.yellowPageAdRecommendModule) | .regions |= map_values(refs) | if (.meta.half_hidden_modules | type) == "array" then .meta.half_hidden_modules |= refs else . end) else . end) catch $raw'
@@ -736,6 +933,9 @@ http:
   - ^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.rollingBanner|type)=="array" then .data.rollingBanner=[] else . end) catch $raw
   - ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw
   - ^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw
+  - ^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?(?:[^&#]+&)*functionId=basicConfig(?:&|$) response-jq . as $raw | if ${args.jd_splash_clean} and type=="object" then try (if (.data.JDAdsCore.adDegradationConfig | type) == "object" then .data.JDAdsCore.adDegradationConfig.degraded = "1" else . end | if (.data.JDAD.chainOptimization | type) == "object" then .data.JDAD.chainOptimization.enable = "0" else . end | if (.data.JDAD.customsOptimization | type) == "object" then .data.JDAD.customsOptimization.enable = "0" else . end) catch $raw else . end
+  - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?(?:[^&#]+&)*functionId=(?:start|startup)(?:&|$) response-jq . as $raw | if ${args.jd_splash_clean} and type=="object" then try (def clear_start: if type == "object" and (any(.splashImages,.startImages,.adImages,.splashAd,.images,.imagesV2,.adList; type=="array" or type=="object")) and (has("splashImages") or has("startImages") or has("splashAd") or has("adImages") or has("adList") or ((has("showTimesDaily") and has("fixedDisplayTime")) or (has("showStartMins") and has("requestStartMins")))) then reduce ["images","imagesV2","splashImages","startImages","adImages","adList","splashAd"][] as $k (.; if (.[$k]|type)=="array" then .[$k]=[] elif $k=="splashAd" and (.[$k]|type)=="object" then del(.[$k]) else . end) | reduce ["showTimesDaily","fixedDisplayTime","countdown","isNewCarousel","showStartMins","requestStartMins"][] as $k (.; (if ($k|endswith("Mins")) then 999999 else 0 end) as $v | if (.[$k]|type)=="number" then .[$k]=$v elif (.[$k]|type)=="string" and (.[$k]|test("^[0-9]+$")) then .[$k]=($v|tostring) else . end) else . end; clear_start | if (.data|type)=="object" then .data |= clear_start else . end) catch $raw else . end'
+  - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?$ response-jq . as $raw | if ${args.jd_splash_clean} and type=="object" then try (def clear_start: if type == "object" and (any(.splashImages,.startImages,.adImages,.splashAd,.images,.imagesV2,.adList; type=="array" or type=="object")) and (((has("showTimesDaily") and has("fixedDisplayTime")) or (has("showStartMins") and has("requestStartMins"))) and (has("splashImages") or has("startImages") or has("splashAd") or (has("images") and has("showStartMins")))) then reduce ["images","imagesV2","splashImages","startImages","adImages","adList","splashAd"][] as $k (.; if (.[$k]|type)=="array" then .[$k]=[] elif $k=="splashAd" and (.[$k]|type)=="object" then del(.[$k]) else . end) | reduce ["showTimesDaily","fixedDisplayTime","countdown","isNewCarousel","showStartMins","requestStartMins"][] as $k (.; (if ($k|endswith("Mins")) then 999999 else 0 end) as $v | if (.[$k]|type)=="number" then .[$k]=$v elif (.[$k]|type)=="string" and (.[$k]|test("^[0-9]+$")) then .[$k]=($v|tostring) else . end) else . end; clear_start | if (.data|type)=="object" then .data |= clear_start else . end) catch $raw else . end'
   - '^https://mop\.meituan\.com/api/entryModule/startupPicture(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.startupPicArea|type)=="array" then .startupPicArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - '^https://mop\.meituan\.com/mop/entry/shoppingCartEntry(?:/?(?:\?|$)) response-jq def cleararea: if type=="object" and (.topBannerArea|type)=="array" then .topBannerArea=[] else . end; def clean: if type=="object" then (if has("resource") then .resource |= cleararea else . end | if has("resourcesMap") then .resourcesMap |= cleararea else . end) else . end; . as $raw | try (clean | if type=="object" and has("data") then .data |= clean else . end) catch $raw'
   - ^https://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.meituan_filter_hot} then (if (.searchIntroduceResponse.HotWordInfos | type) == "array" then .searchIntroduceResponse.HotWordInfos |= [] else . end) else . end | if ${args.meituan_filter_hints} then (if (.searchIntroduceResponse.defaultWordRes.defaultWordItems | type) == "array" then .searchIntroduceResponse.defaultWordRes.defaultWordItems |= [] else . end) else . end) catch $raw
@@ -759,6 +959,8 @@ http:
   - ^https://api\.zhihu\.com/topstory/hot-lists/total(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.ad==true or .ad==1 or ((.ad|type)=="object" and .ad!={})) catch false) != true)) else . end) catch $raw
   - ^https://api\.zhihu\.com/v2/topstory/hot-lists/everyone-seeing(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.data | type) == "array" then .data.data |= map(select((try (.target.metrics_area.text=="合作推广") catch false) != true)) else . end) catch $raw
   - ^https://api\.zhihu\.com/next-bff(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.origin_data | (.type=="ad" or .type=="ad_card" or .resource_type=="ad" or .resource_type=="ad_card")) catch false) != true)) else . end) catch $raw
+  force-http-engine:
+  - amdc.m.taobao.com:80
   script:
   - name: bilibili-ads
     match: "^https://(?:grpc|app)\\.(?:bilibili\\.com|biliapi\\.net)/bilibili\\.(?:app\\.(?:view\\.v1\\.View/View|viewunite\\.v1\\.View/(?:View|RelatesFeed|AIRelateAsync)|playerunite\\.v1\\.Player/PlayViewUnite|dynamic\\.v2\\.Dynamic/Dyn(?:All|Video)(?:Personal)?)|polymer\\.app\\.search\\.v1\\.Search/SearchAll|main\\.community\\.reply\\.v1\\.Reply/MainList)(?:\\?|$)"

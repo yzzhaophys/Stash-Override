@@ -3,11 +3,20 @@ require 'json'
 require 'open3'
 require 'base64'
 
+def default_http(path)
+  doc=YAML.safe_load(File.read(path))
+  h=doc['http']
+  h.fetch('mock',[]).each do |m|
+    m['match']=m['match'].gsub(/\$\{args\.(\w+)\}/){doc.fetch('arguments').fetch($1).fetch('default')}
+  end
+  h
+end
+
 def splash_checks
-  bundle=YAML.safe_load(File.read('Collection/AdBlock.stoverride')).fetch('http')
+  bundle=default_http('Collection/AdBlock.stoverride')
   checks=0
   test=lambda do |app,targets|
-    local=YAML.safe_load(File.read("Override/#{app}.stoverride")).fetch('http')
+    local=default_http("Override/#{app}.stoverride")
     targets.each do |target,expected|
       url="https://#{target}"
       [local,bundle].each do |http|
@@ -51,7 +60,7 @@ def splash_checks
   end
   test.call('JD',{'m.360buyimg.com/mobilecms/s1125x2436_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1242x2688_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1080x1920_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1080x1080_jfs/a.jpg'=>nil,'m.360buyimg.com/product/s1080x1920_jfs/a.jpg'=>nil,'storage.360buyimg.com/material-video/video/a.mp4'=>:reject,'storage.360buyimg.com/appcartsoa/client/cart_egg_entry.json'=>nil})
   test.call('Taobao',{'heic.alicdn.com/imgextra/i1/abc-12-tps-1080-2400.jpg_1080x2400q90.jpg_.heic'=>:gif,'heic.alicdn.com/imgextra/i1/abc-1-tps-1080-1080.jpg_1080x1080q90.jpg_.heic'=>nil,'gw.alicdn.com/imgextra/i1/foo_!!1-2-tps-720-1280.jpg_720x1280.webp'=>:gif})
-  local=YAML.safe_load(File.read('Override/RedNote.stoverride'))['http']
+  local=default_http('Override/RedNote.stoverride')
   %w[splash_config config].each do |path|
     rows=local['body-rewrite'].select{|r|r.include?("system_service/#{path}") && r.include?(' response-jq ')}
     raise path unless rows.size==1 && bundle['body-rewrite'].include?(rows.first)
@@ -73,14 +82,14 @@ splash_checks
 
 # Verify both the standalones and the collection, including shared API exclusions.
 def second_round_checks
-  bundle=YAML.safe_load(File.read('Collection/AdBlock.stoverride'))['http']
+  bundle=default_http('Collection/AdBlock.stoverride')
   count=0
   check=lambda do |name,cases|
-    standalone=YAML.safe_load(File.read("Override/#{name}.stoverride"))['http']
+    standalone=default_http("Override/#{name}.stoverride")
     cases.each do |target,expected|
       %w[http https].each do |scheme|
         url="#{scheme}://#{target}"
-        expected_for_url = (scheme=="http" && name=="NetEaseMusic" && expected=={}) ? nil : expected
+        expected_for_url = (scheme=="http" && name=="DiDi") ? nil : expected
         [standalone,bundle].each do |http|
           hits=http.fetch('mock',[]).select{|row| Regexp.new(row.fetch('match')).match?(url)}
           raise url unless hits.size==(expected_for_url.nil? ? 0 : 1)
@@ -112,14 +121,14 @@ def second_round_checks
     root+'api/ad/get'=>empty,root+'api/ad/get/?x=1'=>empty,
     root+'api/ad/get?x=1'=>empty,root+'api/ad/getExtra'=>{},
     root+'api/ad'=>{},root+'api/ad/other'=>{},root+'eapi/ad/get'=>{},
-    root+'weapi/song/detail'=>nil,root+'api/advert'=>nil,root+'eapi/delivery/deliver'=>nil,
-    'interface3.music.163.com/eapi/ad/listening/rights'=>nil})
+    root+'weapi/song/detail'=>nil,root+'api/advert'=>nil,root+'eapi/delivery/deliver'=>{},
+    'interface3.music.163.com/eapi/ad/listening/rights'=>{}})
   check.call('Umetrip',{'oss.umetrip.com/fs/advert/polite?x=1'=>{},
     'oss.umetrip.com/fs/advert/politeExtra'=>nil,
-    'startup.umetrip.com/gateway/api/umetrip/native'=>nil,
-    'discardrp.umetrip.com/gateway/api/umetrip/native'=>nil})
+    'startup.umetrip.com/gateway/api/umetrip/native'=>:reject,
+    'discardrp.umetrip.com/gateway/api/umetrip/native'=>:reject})
   check.call('DiDi',%w[getMulti xpget getInsActivityV2 getPreload].map{|p|
-    ["res.xiaojukeji.com/resapi/activity/#{p}?x=1",nil]}.to_h)
+    ["res.xiaojukeji.com/resapi/activity/#{p}?x=1",{}]}.to_h)
   puts "#{count} second-round mock and exclusion checks passed"
 end
 second_round_checks

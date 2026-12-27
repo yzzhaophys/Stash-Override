@@ -2,7 +2,7 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 24 份复写，启用后涉及 62 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 24 份复写，启用后涉及 79 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
@@ -51,11 +51,13 @@ General 和 ByteDance 的 HTTPDNS 策略分别选择 REJECT（默认）或 REJEC
 
 ## 开屏过滤
 
-更新拼多多、京东、中国移动或合集后，请确认愿意解密新增的四个主机中相应的部分。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，新增的移动接口只匹配 getAdverList。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
+**第一批 2.0.0** 新增 17 个解密主机，含京东三个共享 API。关闭改写开关不会取消解密。更新前请阅读[解密范围、开关及回退说明](CHANGELOG.md)。使用京东私有 TLS 拦截前请确认已在本机启用并信任自己的 MitM 证书。
+
+此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，新增的移动接口只匹配 getAdverList。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
 
 ## 应用专项网络开关
 
-京东、美团、小红书的专属 HTTPDNS 默认使用普通 REJECT，可选 REJECT-DROP 或「跟随通用配置」。跟随时仅跳过本组。若希望专项策略优先，请确认生效规则中应用位于 General 之前。
+京东专属 HTTPDNS 默认提前执行 REJECT-NO-DROP，美团和小红书默认使用普通 REJECT，可选 REJECT-DROP 或「跟随通用配置」。跟随时仅跳过本组。若希望专项策略优先，请确认生效规则中应用位于 General 之前。
 
 高德、哔哩哔哩、京东、小红书、微博和美团的专属 QUIC 默认开启。美团匹配 mquic-*.meituan.com 的全部连接，其他五款按域名限定协议或 UDP 443。关闭专项仍受 General 和 ByteDance 全局 UDP 443 规则影响。
 

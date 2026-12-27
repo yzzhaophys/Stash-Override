@@ -1,39 +1,94 @@
 name: 'DiDi'
-desc: '滴滴出行｜首页横幅及个人页福利推广过滤。需 MitM。'
+desc: '滴滴出行｜开屏活动、预加载、推广与专项端口。可能影响活动和领券。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DiDi.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/DiDi.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.0.5'
+date: '2026-12-27'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83 · splash filters
 arguments-version: 1
 arguments:
   filter_home_banners:
     type: switch
-    title: '过滤首页横幅'
-    description: '移除首页及海外首页横幅，保留导航和订单卡片。'
+    title: 过滤首页横幅
+    description: 移除首页及海外首页横幅，保留导航和订单卡片。
     default: true
   filter_benefit_card:
     type: switch
-    title: '过滤个人页福利推广'
+    title: 过滤个人页福利推广
     default: true
-    description: '仅移除天天领福利卡片，保留安全中心、钱包和优惠券。'
-
+    description: 仅移除天天领福利卡片，保留安全中心、钱包和优惠券。
+  port_filter:
+    type: select
+    title: 专项端口
+    description: 仅拦截三个上游 ASN 的 TCP 25641，可能影响其他应用。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  gateway_filter:
+    type: select
+    title: 推广通道
+    description: 拒绝 as、gwp 和 gwpgz 三个主机。叫车或消息异常时关闭。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  activity:
+    type: select
+    title: 启动活动
+    description: 模拟 getMulti、xpget、getInsActivityV2 的空响应。可能影响优惠券或活动。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  preload:
+    type: select
+    title: 活动预加载
+    description: 仅模拟 getPreload。保留行程通知和 mget 业务响应。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
 rules:
-  - 'DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching'
-
+- AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.port_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
+- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,as.xiaojukeji.com)),REJECT,pre-matching
+- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwp.xiaojukeji.com)),REJECT,pre-matching
+- AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,gwpgz.diditaxi.com.cn)),REJECT,pre-matching
+- DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
 http:
   mitm:
-    - 'common.diditaxi.com.cn'
-    - 'conf.diditaxi.com.cn'
-    - 'res.xiaojukeji.com'
-
+  - common.diditaxi.com.cn
+  - conf.diditaxi.com.cn
+  - res.xiaojukeji.com
   body-rewrite:
-    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (${args.filter_home_banners} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end'
-    - '^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (${args.filter_home_banners} and type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end'
-    - '^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (${args.filter_benefit_card} and type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end'
+  - ^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (${args.filter_home_banners} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end
+  - ^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (${args.filter_home_banners} and type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end
+  - ^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (${args.filter_benefit_card} and type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end
+  mock:
+  - match: "${args.activity}https://res\\.xiaojukeji\\.com/resapi/activity/(?:getMulti\\?|(?:xpget|getInsActivityV2)/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "${args.preload}https://res\\.xiaojukeji\\.com/resapi/activity/getPreload/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"

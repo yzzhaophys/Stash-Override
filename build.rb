@@ -9,7 +9,7 @@ abort 'Missing ByteDance' unless files.include?('Override/ByteDance.stoverride')
 abort 'Empty Override directory' if files.empty?
 # Validate every routing action, including non-default select options.
 def check_filter_rules(app)
-  approved=approved_filters(app)
+  approved=approved_filters(app)+approved_network(app)
   app.fetch('rules',[]).each do |rule|
     next if approved.include?(rule)
     if rule.start_with?('AND,')
@@ -75,7 +75,11 @@ files.each do |path|
     providers[k]=v
   end
   a.fetch('http',{}).each do |k,v|
-    raise k unless %w[mitm script mock body-rewrite].include?(k) && Array===v
+    if k=='force-http-engine'
+      raise k unless name=='Amap' && v==['amdc.m.taobao.com:80']
+    else
+      raise k unless %w[mitm script mock body-rewrite].include?(k) && Array===v
+    end
     (http[k]||=[]).concat(rewrite.call(v))
   end
 end
@@ -95,3 +99,4 @@ puts [files.size,rules.size,args.size,providers.size,http.transform_values(&:siz
 require_relative 'test_bytedance'
 require_relative 'test_app_filters'
 require_relative 'test_splash'
+require_relative 'test_wave1'

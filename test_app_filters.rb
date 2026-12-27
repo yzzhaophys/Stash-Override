@@ -9,7 +9,7 @@ def expand_filter(rule, params)
     depth-=1 if c==')'
     raise rendered if depth<0
   end
-  raise rendered unless depth.zero? && rendered.match?(/,REJECT(?:-DROP)?\z/)
+  raise rendered unless depth.zero? && rendered.match?(/,REJECT(?:-DROP|-NO-DROP)?(?:,pre-matching|,no-track)?\z/)
   rendered
 end
 
@@ -38,6 +38,7 @@ APP_QUIC.each_key do |name|
         choice=DNS_CHOICES.keys.index(row.last)
         gate=choice==2 ? 'AND' : 'OR'
         policy=choice==1 ? 'REJECT-DROP' : 'REJECT'
+        policy='REJECT-NO-DROP,pre-matching' if row.last==JD_DNS_DEFAULT
         raise rendered unless rendered=="AND,((DOMAIN,#{host}),(#{gate},((NETWORK,TCP),(NETWORK,UDP)))),#{policy}"
       else
         raise rendered unless rendered.start_with?("AND,((#{row.first},((NETWORK,TCP),(NETWORK,UDP))),")

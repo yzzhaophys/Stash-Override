@@ -1,36 +1,85 @@
 name: 'NetEaseMusic'
-desc: '网易云音乐｜广告素材与广告接口过滤。需 MitM。'
+desc: '网易云音乐｜广告素材、广告投放和启动弹窗。覆盖 interface 及单数字子域。可能影响激励广告。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseCloudMusic.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/NetEaseMusic.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.1.1'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83 · splash filters
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: 广告域建连前拦截策略
+    description: 对广告素材、双栈备用域名和统计域名选择拒绝方式。
+    default: REJECT-DROP
+    options:
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
+  delivery:
+    type: select
+    title: 广告投放与弹窗
+    description: 过滤 delivery 与 sp/flow/popup。激励广告无法加载时可关闭。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  fallback_filter:
+    type: select
+    title: 双栈备用域名
+    description: 拦截 ipv4 和 ipv6 两个备用主机，播放异常时可关闭。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
 rules:
-  - 'DOMAIN,iadmusicmat.music.126.net,REJECT,pre-matching'
-  - 'DOMAIN,iad.g.163.com,REJECT,pre-matching'
-  - 'DOMAIN,iadmat.nosdn.127.net,REJECT,pre-matching'
-  - 'DOMAIN,iadmatapk.nosdn.127.net,REJECT,pre-matching'
-  - 'DOMAIN,iadmusicmatvideo.music.126.net,REJECT,pre-matching'
-  - 'DOMAIN,iad.service.163.org,REJECT,pre-matching'
-
+- AND,((${args.fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv4.music.163.com)),${args.domain_policy},pre-matching
+- AND,((${args.fallback_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ipv6.music.163.com)),${args.domain_policy},pre-matching
+- DOMAIN,iadmat.nosdn.127.net,${args.domain_policy},pre-matching
+- DOMAIN,iadmatapk.nosdn.127.net,${args.domain_policy},pre-matching
+- DOMAIN,iadmusicmat.music.126.net,${args.domain_policy},pre-matching
+- DOMAIN,iadmusicmatvideo.music.126.net,${args.domain_policy},pre-matching
+- DOMAIN,iad.g.163.com,${args.domain_policy},pre-matching
+- DOMAIN,iad.service.163.org,${args.domain_policy},pre-matching
+- DOMAIN,bdlog.tanx.com,${args.domain_policy},pre-matching
 http:
   mitm:
-    - 'interface.music.163.com'
-
+  - interface.music.163.com
+  - interface0.music.163.com
+  - interface1.music.163.com
+  - interface2.music.163.com
+  - interface3.music.163.com
+  - interface4.music.163.com
+  - interface5.music.163.com
+  - interface6.music.163.com
+  - interface7.music.163.com
+  - interface8.music.163.com
+  - interface9.music.163.com
   mock:
-    - match: '^https?://interface\.music\.163\.com/api/ad/get/?(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{"code":200,"ads":{}}'
-    - match: '^https://interface\.music\.163\.com/(?:api/ad(?!/get/?(?:\?|$))|(?:eapi|weapi|xapi|xeapi)/ad)(?:/|\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
+  - match: "^https?://interface[0-9]?\\.music\\.163\\.com/api/ad/get/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":200,"ads":{}}'
+  - match: "^https?://interface[0-9]?\\.music\\.163\\.com/(?:api/ad(?!/get/?(?:\\?|$))|(?:eapi|weapi|xapi|xeapi)/ad)(?:/|\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "${args.delivery}https?://interface[0-9]?\\.music\\.163\\.com/x?e?api/(?:sp/flow/popup|delivery/(?:batch-)?deliver)/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"

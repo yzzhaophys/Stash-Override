@@ -1,26 +1,29 @@
 name: 'JD'
-desc: '京东｜广告域名、指定尺寸开屏图片和视频过滤。需 MitM。'
+desc: '京东｜开屏素材、专属 IP、广告域名。含 3 个共享 API 的解密与开屏配置净化。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/JD.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.4.2'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83 · splash filters
 arguments-version: 1
 arguments:
   httpdns_policy:
     type: select
     title: 专属 HTTPDNS
     description: 仅匹配指定域名。跟随通用配置时，本组不匹配，后续规则仍可拦截。
-    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
+    default: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
     options:
+    - label: 上游立即拒绝（默认）
+      value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-NO-DROP,pre-matching
     - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
-      label: REJECT（默认）
+      label: REJECT
     - value: OR,((NETWORK,TCP),(NETWORK,UDP)))),REJECT-DROP
       label: REJECT-DROP
     - value: AND,((NETWORK,TCP),(NETWORK,UDP)))),REJECT
@@ -35,34 +38,82 @@ arguments:
       label: 开启（默认）
     - value: AND
       label: 关闭
+  ip_filter:
+    type: select
+    title: 专属 IP
+    description: 五个 IPv4 与一个 IPv6 地址。106.39.206.70 与微信规则集重叠，影响不限于京东。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  image_filter:
+    type: select
+    title: 开屏图片和视频
+    description: 匹配 mobilecms 图像尺寸和 material-video/video 目录。共用素材也可能被过滤。
+    default: "^"
+    options:
+    - value: "^"
+      label: 开启（默认）
+    - value: a^
+      label: 关闭
+  tls_filter:
+    type: select
+    title: 京东私有 TLS
+    description: 仅 api.m.jd.com 与 beta-api.m.jd.com 的 TLS 443。请先开启 MitM，接口异常时关闭本项。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
+  splash_clean:
+    type: switch
+    title: 开屏配置净化
+    description: 仅处理开屏及广告配置字段。关闭此项不移除三个共享 API 主机的解密。
+    default: true
 rules:
-  - 'AND,((DOMAIN,dns.jd.com),(${args.httpdns_policy}'
-  - 'AND,((DOMAIN,httpdns.jdcloud.com),(${args.httpdns_policy}'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'DOMAIN-SUFFIX,jzt.jd.com,REJECT,pre-matching'
-  - 'DOMAIN-SUFFIX,img-x.jd.com,REJECT,pre-matching'
-  - 'DOMAIN,ad.3.cn,REJECT,pre-matching'
-  - 'DOMAIN,bdsp.x.jd.com,REJECT,pre-matching'
-  - 'DOMAIN,bdsp-x.jd.com,REJECT,pre-matching'
-  - 'DOMAIN,addata.jd.com,REJECT,pre-matching'
-  - 'DOMAIN,dsp-x.jd.com,REJECT,pre-matching'
-
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,101.124.19.122/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,103.224.222.208/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.21/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.25/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,106.39.206.70/32,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,2402:db40:5100:1011::5/128,no-resolve)),REJECT-NO-DROP,pre-matching
+- AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
+- AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track
+- AND,((DOMAIN,dns.jd.com),(${args.httpdns_policy}
+- AND,((DOMAIN,httpdns.jdcloud.com),(${args.httpdns_policy}
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track
+- DOMAIN-SUFFIX,jzt.jd.com,REJECT,pre-matching
+- DOMAIN-SUFFIX,img-x.jd.com,REJECT,pre-matching
+- DOMAIN,ad.3.cn,REJECT,pre-matching
+- DOMAIN,bdsp.x.jd.com,REJECT,pre-matching
+- DOMAIN,bdsp-x.jd.com,REJECT,pre-matching
+- DOMAIN,addata.jd.com,REJECT,pre-matching
+- DOMAIN,dsp-x.jd.com,REJECT,pre-matching
 http:
   mitm:
-    - 'm.360buyimg.com'
-    - 'storage.360buyimg.com'
-
+  - m.360buyimg.com
+  - storage.360buyimg.com
+  - api.m.jd.com
+  - beta-api.m.jd.com
+  - squnit-api.m.jd.com
   mock:
-    - match: '^https?://m\.360buyimg\.com/mobilecms/s(?:720x1280|1080x1920|1080x2340|1080x2400|1125x2436|1170x2532|1179x2556|1206x2622|1242x2208|1242x2688|1284x2778|1290x2796|1320x2868)_jfs(?:/|\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'image/gif'
-      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    - match: '^https?://storage\.360buyimg\.com/material-video/video/[^?#]+'
-      status-code: 404
-      base64: ''
+  - match: "${args.image_filter}https?://m\\.360buyimg\\.com/mobilecms/s\\d{3,4}x(?:1[5-9]\\d{2}|[2-9]\\d{3})_jfs(?:/|\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "${args.image_filter}https?://storage\\.360buyimg\\.com/material-video/video/[^?#]+"
+    status-code: 404
+    base64: ''
+  body-rewrite:
+  - ^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?(?:[^&#]+&)*functionId=basicConfig(?:&|$) response-jq . as $raw | if ${args.splash_clean} and type=="object" then try (if (.data.JDAdsCore.adDegradationConfig | type) == "object" then .data.JDAdsCore.adDegradationConfig.degraded = "1" else . end | if (.data.JDAD.chainOptimization | type) == "object" then .data.JDAD.chainOptimization.enable = "0" else . end | if (.data.JDAD.customsOptimization | type) == "object" then .data.JDAD.customsOptimization.enable = "0" else . end) catch $raw else . end
+  - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?(?:[^&#]+&)*functionId=(?:start|startup)(?:&|$) response-jq . as $raw | if ${args.splash_clean} and type=="object" then try (def clear_start: if type == "object" and (any(.splashImages,.startImages,.adImages,.splashAd,.images,.imagesV2,.adList; type=="array" or type=="object")) and (has("splashImages") or has("startImages") or has("splashAd") or has("adImages") or has("adList") or ((has("showTimesDaily") and has("fixedDisplayTime")) or (has("showStartMins") and has("requestStartMins")))) then reduce ["images","imagesV2","splashImages","startImages","adImages","adList","splashAd"][] as $k (.; if (.[$k]|type)=="array" then .[$k]=[] elif $k=="splashAd" and (.[$k]|type)=="object" then del(.[$k]) else . end) | reduce ["showTimesDaily","fixedDisplayTime","countdown","isNewCarousel","showStartMins","requestStartMins"][] as $k (.; (if ($k|endswith("Mins")) then 999999 else 0 end) as $v | if (.[$k]|type)=="number" then .[$k]=$v elif (.[$k]|type)=="string" and (.[$k]|test("^[0-9]+$")) then .[$k]=($v|tostring) else . end) else . end; clear_start | if (.data|type)=="object" then .data |= clear_start else . end) catch $raw else . end'
+  - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/(?:client\.action|api)\?$ response-jq . as $raw | if ${args.splash_clean} and type=="object" then try (def clear_start: if type == "object" and (any(.splashImages,.startImages,.adImages,.splashAd,.images,.imagesV2,.adList; type=="array" or type=="object")) and (((has("showTimesDaily") and has("fixedDisplayTime")) or (has("showStartMins") and has("requestStartMins"))) and (has("splashImages") or has("startImages") or has("splashAd") or (has("images") and has("showStartMins")))) then reduce ["images","imagesV2","splashImages","startImages","adImages","adList","splashAd"][] as $k (.; if (.[$k]|type)=="array" then .[$k]=[] elif $k=="splashAd" and (.[$k]|type)=="object" then del(.[$k]) else . end) | reduce ["showTimesDaily","fixedDisplayTime","countdown","isNewCarousel","showStartMins","requestStartMins"][] as $k (.; (if ($k|endswith("Mins")) then 999999 else 0 end) as $v | if (.[$k]|type)=="number" then .[$k]=$v elif (.[$k]|type)=="string" and (.[$k]|test("^[0-9]+$")) then .[$k]=($v|tostring) else . end) else . end; clear_start | if (.data|type)=="object" then .data |= clear_start else . end) catch $raw else . end'
