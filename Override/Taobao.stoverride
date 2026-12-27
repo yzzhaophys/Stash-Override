@@ -1,33 +1,51 @@
 name: 'Taobao'
-desc: '淘宝｜广告追踪域名和指定规格开屏素材过滤。需 MitM。'
+desc: '淘宝｜启动接口、广告追踪域名和指定规格开屏素材过滤。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Taobao.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Taobao.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.2.0'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
+arguments-version: 1
+arguments:
+  amdc_filter:
+    type: select
+    title: 专属 AMDC
+    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
 rules:
-  - 'DOMAIN,adashx.m.taobao.com,REJECT,pre-matching'
-  - 'DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching'
-
+- AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track
+- DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
+- DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
 http:
   mitm:
-    - 'heic.alicdn.com'
-    - 'gw.alicdn.com'
-
+  - heic.alicdn.com
+  - gw.alicdn.com
+  - guide-acs.m.taobao.com
   mock:
-    - match: '^https?://gw\.alicdn\.com/imgextra/i\d+/[^/?]+_!!\d+-\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\.(?:jpg|png|jpeg)_[^/?]+\.webp(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'image/gif'
-      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    - match: '^https://heic\.alicdn\.com/imgextra/i\d+/(?:\d+/)?[\w!]+-\d+-(?:octopus|tps)-(?:720-1280|1080-1920|1080-2340|1080-2400|1125-1602|1125-2436|1242-2208)\.(?:jpg|png)_\d+x\d+q\d+[^/?]*\.heic(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'image/gif'
-      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+  - match: "^https?://gw\\.alicdn\\.com/imgextra/i\\d+/[^/?]+_!!\\d+-\\d+-tps-(?:720-1280|1080-1920|1125-1602|1242-2208)\\.(?:jpg|png|jpeg)_[^/?]+\\.webp(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https://heic\\.alicdn\\.com/imgextra/i\\d+/(?:\\d+/)?[\\w!]+-\\d+-(?:octopus|tps)-(?:720-1280|1080-1920|1080-2340|1080-2400|1125-1602|1125-2436|1242-2208)\\.(?:jpg|png)_\\d+x\\d+q\\d+[^/?]*\\.heic(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https?://guide-acs\\.m\\.taobao\\.com/gw/mtop\\.taobao\\.wireless\\.home\\.splash\\.awesome\\.get(?:/\\d+(?:\\.\\d+)*)?/?(?:\\?|$)"
+    status-code: 200
+    base64: ''
+  force-http-engine:
+  - amdc.m.taobao.com:80

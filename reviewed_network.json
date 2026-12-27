@@ -25,5 +25,27 @@
     "AND,((${args.ip_filter},((NETWORK,TCP),(NETWORK,UDP))),(IP-CIDR,2402:db40:5100:1011::5/128,no-resolve)),REJECT-NO-DROP,pre-matching",
     "AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track",
     "AND,((${args.tls_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track"
+  ],
+  "Goofish": [
+    "AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch(?:\\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track"
+  ],
+  "Meituan": [
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-mt.meituan.com)),REJECT",
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-default.meituan.com)),REJECT",
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-dp.meituan.com)),REJECT",
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-ps.meituan.com)),REJECT",
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark-wm.sankuai.com)),REJECT",
+    "AND,((${args.shark_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,shark.dianping.com)),REJECT"
+  ],
+  "Pinduoduo": [
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta-a.pinduoduo.com)),REJECT-DROP",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,ta.pinduoduo.com)),REJECT-DROP",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-a.pinduoduo.com)),REJECT-DROP",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th-b.pinduoduo.com)),REJECT-DROP",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,th.pinduoduo.com)),REJECT-DROP",
+    "AND,((${args.gateway_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN,titan.pinduoduo.com)),REJECT-DROP"
+  ],
+  "Taobao": [
+    "AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch(?:\\?|$)),(USER-AGENT,%E6%B7%98%E5%AE%9D.*)),REJECT,no-track"
   ]
 }

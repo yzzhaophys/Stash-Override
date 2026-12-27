@@ -6,25 +6,39 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Goofish.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.0.3'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
+arguments-version: 1
+arguments:
+  amdc_filter:
+    type: select
+    title: 专属 AMDC
+    description: 仅匹配当前应用标识及 amdc.m.taobao.com 的明文调度请求。
+    default: OR
+    options:
+    - value: OR
+      label: 开启（默认）
+    - value: AND
+      label: 关闭
 rules:
-  - 'DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching'
+- AND,((${args.amdc_filter},((NETWORK,TCP),(NETWORK,UDP))),(URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:\?|$)),(USER-AGENT,%E9%97%B2%E9%B1%BC.*)),REJECT,no-track
+- DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
 http:
   mitm:
-    - 'acs.m.goofish.com'
-    - 'g-acs.m.goofish.com'
-
+  - acs.m.goofish.com
+  - g-acs.m.goofish.com
   mock:
-    - match: '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$))'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
-
+  - match: "^https?://(?:g-)?acs\\.m\\.goofish\\.com/gw/mtop\\.(?:[\\w-]+\\.)+splash\\.ads(?:/\\d+(?:\\.\\d+)*)?/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
   body-rewrite:
-    - '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw'
-    - '^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw'
+  - ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.local\.home)(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.sections | type) == "array" then .data.sections |= map(select((try (.data.bizType=="AD" or .data.clickParam.args.cardType=="mamaAD") catch false) != true)) else . end) catch $raw
+  - ^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select((try (.data.item.main.exContent.isAliMaMaAD | (.==true or .=="true")) catch false) != true)) else . end) catch $raw
+  force-http-engine:
+  - amdc.m.taobao.com:80

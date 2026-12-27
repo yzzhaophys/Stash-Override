@@ -1,27 +1,29 @@
 name: 'Fenbi'
-desc: '粉笔｜推荐横幅过滤。需 MitM。'
+desc: '粉笔｜启动广告和推荐横幅过滤。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/FenBi.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Fenbi.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.0.1'
+date: '2026-12-27'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
 http:
   mitm:
-    - 'keapi.fenbi.com'
-    - 'hera-webapp.fenbi.com'
-
+  - keapi.fenbi.com
+  - hera-webapp.fenbi.com
   mock:
-    - match: '^https://keapi\.fenbi\.com/app/(?:iphone|ipad)/position_resource/get_(?:tiku_)?banners(?:/?(?:\?|$))'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
-
+  - match: "^https://keapi\\.fenbi\\.com/app/(?:iphone|ipad)/position_resource/get_(?:tiku_)?banners(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https?://(?:keapi|hera-webapp)\\.fenbi\\.com/activity/app/launcher/?(?:\\?|$)"
+    status-code: 200
+    base64: ''
   body-rewrite:
-    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.rollingBanner|type)=="array" then .data.rollingBanner=[] else . end) catch $raw'
+  - ^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data.rollingBanner|type)=="array" then .data.rollingBanner=[] else . end) catch $raw

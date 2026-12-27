@@ -6,11 +6,12 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/RedNote.stoverride'
 category: '去广告'
 date: '2026-12-27'
-version: '1.5.1'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
 arguments-version: 1
 arguments:
   httpdns_policy:
@@ -37,79 +38,76 @@ arguments:
       label: 关闭
   filter_hot:
     type: switch
-    title: '过滤热搜榜单'
+    title: 过滤热搜榜单
     default: false
   filter_hints:
     type: switch
-    title: '过滤搜索框推荐词'
+    title: 过滤搜索框推荐词
     default: false
-
   domain_policy:
     type: select
-    title: '广告域建连前拦截策略'
-    description: '仅控制命中广告域名后的拒绝方式。'
-    default: 'REJECT-DROP'
+    title: 广告域建连前拦截策略
+    description: 仅控制命中广告域名后的拒绝方式。
+    default: REJECT-DROP
     options:
-      - value: 'REJECT-DROP'
-        label: '静默丢弃（推荐）'
-      - value: 'REJECT'
-        label: '立即拒绝'
-
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
 rules:
-  - 'AND,((DOMAIN,httpdns.xiaohongshu.com),(${args.httpdns_policy}'
-  - 'AND,((DOMAIN,httpdns.rnote.com),(${args.httpdns_policy}'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT'
-  - 'DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-i1.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-i2.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-i3.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,t-ads.rnote.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-img-al.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-img-qc.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-video-al.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-video-qc.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-img-bak.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-vp5.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,t-ads.xiaohongshu.com,${args.domain_policy},pre-matching'
-
+- AND,((DOMAIN,httpdns.xiaohongshu.com),(${args.httpdns_policy}
+- AND,((DOMAIN,httpdns.rnote.com),(${args.httpdns_policy}
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- AND,((${args.quic_filter},((NETWORK,TCP),(NETWORK,UDP))),(DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT
+- DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-i1.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-i2.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-i3.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,t-ads.rnote.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-img-al.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-img-qc.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-video-al.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-video-qc.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-img-bak.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,ads-vp5.xhscdn.com,${args.domain_policy},pre-matching
+- DOMAIN,t-ads.xiaohongshu.com,${args.domain_policy},pre-matching
 http:
   mitm:
-    - 'edith.xiaohongshu.com'
-    - 'edith.rnote.com'
-    - 'rec.xiaohongshu.com'
-    - 'rec.rnote.com'
-    - 'www.xiaohongshu.com'
-    - 'www.rnote.com'
-    - 'so.xiaohongshu.com'
-    - 'so.rnote.com'
+  - edith.xiaohongshu.com
+  - edith.rnote.com
+  - rec.xiaohongshu.com
+  - rec.rnote.com
+  - www.xiaohongshu.com
+  - www.rnote.com
+  - so.xiaohongshu.com
+  - so.rnote.com
   mock:
-    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_async_optimization/?(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{"code":0,"success":true,"msg":"成功","data":{"ads_id":"-1","track_id":"","request_id":"","track_url":""}}'
-    - match: '^https://(?:edith|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/ads/resource/?(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{"code":0,"success":true,"msg":"成功","data":[]}'
-    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash/?(?:\?|$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{"code":0,"success":true,"msg":"","data":[]}'
-    - match: '^https://www\.(?:xiaohongshu|rnote)\.com/api/marketing/box/trigger(?:/?(?:\?|$))'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
+  - match: "^https://edith\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/system_service/splash_async_optimization/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"成功","data":{"ads_id":"-1","track_id":"","request_id":"","track_url":""}}'
+  - match: "^https://(?:edith|www)\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/ads/resource/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"成功","data":[]}'
+  - match: "^https://edith\\.(?:xiaohongshu|rnote)\\.com/api/sns/v\\d+/system_service/splash/?(?:\\?|$)"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: '{"code":0,"success":true,"msg":"","data":[]}'
+  - match: "^https://www\\.(?:xiaohongshu|rnote)\\.com/api/marketing/box/trigger(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
   body-rewrite:
-    - '^https://(?:edith|www|rec)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config/?(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if (.ads_groups? | type) == "array" then .ads_groups = [] else . end) | (if (.bidding_ads? | type) == "array" then .bidding_ads = [] else . end) | (if (.splash_groups? | type) == "array" then .splash_groups = [] else . end) | (if has("per_day_max_show") then .per_day_max_show = 0 else . end)) else . end'
-    - '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end'
-    - '^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq if type == "object" and (.data? | type) == "object" then del(.data.splash) else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'
+  - ^https://(?:edith|www|rec)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config/?(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if (.ads_groups? | type) == "array" then .ads_groups = [] else . end) | (if (.bidding_ads? | type) == "array" then .bidding_ads = [] else . end) | (if (.splash_groups? | type) == "array" then .splash_groups = [] else . end) | (if has("per_day_max_show") then .per_day_max_show = 0 else . end)) else . end
+  - ^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed(?:/?(?:\?|$)) response-jq if (try ((.data | type) == "array") catch false) then .data |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
+  - ^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes(?:/?(?:\?|$)) response-jq if (try ((.data.items | type) == "array") catch false) then .data.items |= map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)) else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list(?:/?(?:\?|$)) response-jq if (try (${args.filter_hot} and (.data.items | type) == "array") catch false) then .data.items = [] else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint(?:/?(?:\?|$)) response-jq if (try (${args.filter_hints} and (.data.hint_words | type) == "array") catch false) then .data.hint_words = [] else . end
+  - ^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:/?(?:\?|$)) response-jq if type == "object" and (.data? | type) == "object" then del(.data.splash, .data.loading_img) else . end
+  - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list(?:/?(?:\?|$)) response-jq def clean: map(select(if type == "object" then ((.ads_info == true or .ads_info == 1 or (if (.ads_info | type) == "object" then (.ads_info | length) > 0 else false end)) | not) else true end)); . as $raw | try (if (.data | type) == "array" then .data |= clean elif (.data.items | type) == "array" then .data.items |= clean else . end) catch $raw'

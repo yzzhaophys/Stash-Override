@@ -1,5 +1,15 @@
 # 更新记录
 
+## 2026-12-27 · 第二、第三批开屏过滤 2.0.0
+
+对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash) 的应用规则与 SplashAdGuard，保留原有选项。可从 [836cd71](https://github.com/yzzhaophys/Stash-Override/tree/836cd71) 回退。
+
+- 第二批更新 8 份。淘宝增加启动接口，闲鱼扩展开屏路径，拼多多补充 HTTP 匹配，小红书清理 loading_img，微博补 SDK 配置，知乎补 commercial_api 路径，哔哩哔哩补漫画开屏，美团补启动接口和广告图。
+- 第三批更新 5 份。中国移动补山东欢迎页和广告接口，携程补 scjson 行程广告，粉笔补启动接口，美柚补 axxd，QQ 音乐补 mc 与 monitor 域名。
+- 大麦、小宇宙和铁路 12306 保留既有开屏过滤。中国联通保留域名规则，未解密账户和钱包共用的 m.client.10010.com，相关开屏可能仍显示。
+- 淘宝、闲鱼的「专属 AMDC」仅针对对应应用标识和明文调度路径。拼多多「专属网关」与美团「Shark 专属通道」涉及共享服务。这四项默认开启。如遇消息或刷新异常，可在对应单份或合集的应用参数中关闭相关项再重载。
+- 新增解密主机 guide-acs.m.taobao.com、manga.bilibili.com、img.meituan.net、m.sd.10086.cn。同主机其他 HTTPS 请求也会被解密。合集现有 83 个主机。已通过本地匹配及构建测试，尚未实机验证。
+
 ## 2026-12-27 · 开屏过滤第一批 2.0.0
 
 对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash)。[回退基线 5ea8b93](https://github.com/yzzhaophys/Stash-Override/tree/5ea8b93)。单份与合集二选一。保留原参数值，已自定义的选项可能不会自动跟随新版默认值。

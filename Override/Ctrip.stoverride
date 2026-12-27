@@ -5,25 +5,28 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Ctrip.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.0.2'
+date: '2026-12-27'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
 http:
   mitm:
-    - 'm.ctrip.com'
-    - 'ma-adx.ctrip.com'
-
+  - m.ctrip.com
+  - ma-adx.ctrip.com
   mock:
-    - match: '^https://m\.ctrip\.com/(?:restapi/soa2/13916/tripAds|(?i:restapi/soa2/13916/json/tripAds))(?:/?(?:\?|$))'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
-    - match: '^https://ma-adx\.ctrip\.com/(?i:_ma\.gif)(?:/?(?:\?|$))'
-      status-code: 200
-      headers:
-        Content-Type: 'image/gif'
-      base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+  - match: "^https://m\\.ctrip\\.com/(?:restapi/soa2/13916/tripAds|(?i:restapi/soa2/13916/json/tripAds))(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
+  - match: "^https://ma-adx\\.ctrip\\.com/(?i:_ma\\.gif)(?:/?(?:\\?|$))"
+    status-code: 200
+    headers:
+      Content-Type: image/gif
+    base64: R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7
+  - match: "^https?://m\\.ctrip\\.com/restapi/soa2/\\d+/scjson/tripAds/?(?:\\?|$)"
+    status-code: 200
+    base64: ''

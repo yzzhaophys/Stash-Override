@@ -5,33 +5,35 @@ icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/QQMusic.stoverride'
 category: '去广告'
-date: '2026-12-22'
-version: '1.1.0'
+date: '2026-12-27'
+version: '2.0.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
 
+# Rule-Hub 614af83
 arguments-version: 1
 arguments:
   domain_policy:
     type: select
-    title: '广告域建连前拦截策略'
-    description: '仅控制命中广告域名后的拒绝方式。'
-    default: 'REJECT-DROP'
+    title: 广告域建连前拦截策略
+    description: 仅控制命中广告域名后的拒绝方式。
+    default: REJECT-DROP
     options:
-      - value: 'REJECT-DROP'
-        label: '静默丢弃（推荐）'
-      - value: 'REJECT'
-        label: '立即拒绝'
-
+    - value: REJECT-DROP
+      label: 静默丢弃（推荐）
+    - value: REJECT
+      label: 立即拒绝
 rules:
-  - 'DOMAIN,adstats.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ad.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,adcdn.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,adexpo.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,adclick.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,tmead.y.qq.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,tmeadcomm.y.qq.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,adcdn6.tencentmusic.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,tmeadbak.y.qq.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,tmeadquic.y.qq.com,${args.domain_policy},pre-matching'
+- DOMAIN,adstats.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,ad.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,adcdn.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,adexpo.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,adclick.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,tmead.y.qq.com,${args.domain_policy},pre-matching
+- DOMAIN,tmeadcomm.y.qq.com,${args.domain_policy},pre-matching
+- DOMAIN,adcdn6.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,tmeadbak.y.qq.com,${args.domain_policy},pre-matching
+- DOMAIN,tmeadquic.y.qq.com,${args.domain_policy},pre-matching
+- DOMAIN,mc.tencentmusic.com,${args.domain_policy},pre-matching
+- DOMAIN,monitor.music.qq.com,${args.domain_policy},pre-matching
