@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2026-12-28 · 大麦、中国移动 2.1.0
+
+对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash)。仅调整这两份复写及其合集内容，未新增解密主机或参数。
+
+- 大麦恢复欢迎页和营销弹窗的路径前缀匹配，覆盖 HTTP、HTTPS 与非数字后缀。保留接口名边界，返回 200 和空对象。
+- 中国移动在 app.10086.cn 和 client.app.coc.10086.cn 对 init/startInit、explorePage/getAdverList 返回 404。在后者对 dropsAdverService/getDropsAdverNew、homepagePopup/getSortInfo 返回 200 和空对象。仅对明文 JSON 的 aggregationData 过滤顶部下拉、余额不足推广、悬浮推广及明确标记的广告弹窗。不处理应用层加密内容、登录、签到或 Cookie。
+- 已通过离线测试，未实机验证。初始化接口返回 404 可能影响启动、首页配置或活动展示。异常时停用相应复写，或从[上一版](https://github.com/yzzhaophys/Stash-Override/tree/6b6f548)下载对应单份或合集作为本地副本回退。
+
 ## 2026-12-27 · 应用参数精简
 
 对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash) 和 [nethao 6323c40](https://github.com/nethao/openwrt-shortdrama-adblock/tree/6323c40c88f8e8da84245f3ddd96fdf64e6595b8)。[回退到精简前版本](https://github.com/yzzhaophys/Stash-Override/tree/32cf93e)。

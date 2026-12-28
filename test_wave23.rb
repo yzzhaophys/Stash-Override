@@ -8,7 +8,7 @@ cases={
  'Bilibili'=>%w[manga.bilibili.com/twirp/comic.v1.Comic/ListFlash manga.bilibili.com/twirp/comic.v1.Comic/FlashCard],
  'Weibo'=>%w[sdkapp.uve.weibo.com/interface/sdk/sdkconfig.php sdkapp.uve.weibo.com/interface/sdk/user.php],
  'Zhihu'=>%w[api.zhihu.com/commercial_api/ads api.zhihu.com/answers/123],
- 'ChinaMobile'=>%w[m.sd.10086.cn/zapi/app_common/homeWelcome/welcome.do client.app.coc.10086.cn/biz-orange/DN/dropsAdverService/getDropsAdverNew client.app.coc.10086.cn/biz-orange/DN/init/startInit],
+ 'ChinaMobile'=>%w[m.sd.10086.cn/zapi/app_common/homeWelcome/welcome.do client.app.coc.10086.cn/biz-orange/DN/dropsAdverService/getDropsAdverNew client.app.coc.10086.cn/biz-orange/DN/init/startInit?x=1 client.app.coc.10086.cn/biz-orange/DN/homepagePopup/getSortInfo client.app.coc.10086.cn/biz-orange/DN/init/startInitExtra],
  'Ctrip'=>%w[m.ctrip.com/restapi/soa2/111/scjson/tripAds m.ctrip.com/restapi/soa2/111/scjson/tripAdsOrder],
  'Fenbi'=>%w[keapi.fenbi.com/activity/app/launcher hera-webapp.fenbi.com/activity/app/launcher hera-webapp.fenbi.com/activity/app/launcher_info]
 }
@@ -48,3 +48,43 @@ end
  end
 end
 puts 'Waves 2 and 3: mocks, jq and dedicated filters passed'
+%w[Damai ChinaMobile].each do |name|
+ [default_http("Override/#{name}.stoverride"),bundle].each do |h|
+  targets={}
+  if name=='Damai'
+   root='acs.m.taobao.com/gw/mtop.damai.'
+   %w[wireless.home.welcome mec.popup.get].each do |api|
+    ['', '?a=1', '/1.0/', '/2.0/json?a=1', '/extra'].each{|suffix|targets[root+api+suffix]=200}
+    targets[root+api+'Extra/1.0/']=nil
+   end
+   targets[root+'order.detail/1.0/']=nil
+  else
+   root='client.app.coc.10086.cn/biz-orange/DN/'
+   targets[root+'homepagePopup/getSortInfo?x=1']=200
+   targets[root+'dropsAdverService/getDropsAdverNew']=200
+   targets[root+'init/startInit/?a=1']=404
+   targets[root+'homepagePopup/getSortInfoMore']=nil
+   targets[root+'uamonekeylogin/autoLogin']=nil
+   targets['app.10086.cn/biz-orange/DN/homepagePopup/getSortInfo']=nil
+   url='https://'+root+'multipleInterfaces/aggregationData'
+   rows=h['body-rewrite'].map{|row|row.split(' response-jq ',2)}.select{|p,_|Regexp.new(p).match?(url+'?a=1')}
+   raise url unless rows.size==1 && !Regexp.new(rows.first.first).match?(url+'Extra')
+   clean={'rspBody'=>{'popUpList'=>[{'isAdvert'=>0},nil,{'notice'=>1}],'balance'=>3},'status'=>0}
+   src=JSON.parse(clean.to_json)
+   src['rspBody'].merge!('topPullSecond'=>1,'notSufficientFundsAdver'=>{},'suspensionAdver'=>1)
+   src['rspBody']['popUpList'] += [{'isAdvert'=>'1'},{'isAdvert'=>1}]
+   same=[clean,{},nil,[],{'rspBody'=>'opaque'},{'rspBody'=>{'popUpList'=>false}}]
+   out,err,status=Open3.capture3('jq','-c',rows.first.last,stdin_data:([src]+same).map(&:to_json).join("\n"))
+   raise err unless status.success? && out.lines.map{|l|JSON.parse(l)}==[clean]+same
+  end
+  targets.each do |path,code|
+   %w[http https].each do |scheme|
+    hits=h['mock'].select{|m|Regexp.new(m['match']).match?(scheme+'://'+path)}
+    raise path unless hits.map{|m|m['status-code']}==Array(code)
+    raise path if code==200 && JSON.parse(hits.first['text'])!={}
+    raise path if code==404 && hits.first['base64']!=''
+   end
+  end
+ end
+end
+puts 'Damai and ChinaMobile: splash status, payload, exclusions and aggregation checks passed'

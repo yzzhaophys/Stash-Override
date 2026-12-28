@@ -1,12 +1,12 @@
 name: 'ChinaMobile'
-desc: '中国移动｜山东欢迎页、移动云盘及探索页广告过滤。需 MitM。'
+desc: '中国移动｜启动初始化与探索页返回 404，过滤首页广告、山东欢迎页及云盘广告。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaMobile.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/ChinaMobile.stoverride'
 category: '去广告'
-date: '2026-12-27'
-version: '2.0.0'
+date: '2026-12-28'
+version: '2.1.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -19,12 +19,10 @@ http:
   - client.app.coc.10086.cn
   - m.sd.10086.cn
   mock:
-  - match: "^https?://(?:client\\.app\\.coc|app)\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"
-    status-code: 200
-    headers:
-      Content-Type: application/json; charset=utf-8
-    text: "{}"
-  - match: "^https?://client\\.app\\.coc\\.10086\\.cn/biz-orange/DN/dropsAdverService/getDropsAdverNew/?(?:\\?|$)"
+  - match: '^https?://(?:client\.app\.coc|app)\.10086\.cn/biz-orange/DN/(?:explorePage/getAdverList|init/startInit)/?(?:\?|$)'
+    status-code: 404
+    base64: ''
+  - match: '^https?://client\.app\.coc\.10086\.cn/biz-orange/DN/(?:dropsAdverService/getDropsAdverNew|homepagePopup/getSortInfo)/?(?:\?|$)'
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -34,3 +32,4 @@ http:
     base64: ''
   body-rewrite:
   - ^https://ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos(?:/?(?:\?|$)) response-jq . as $raw | try (if (.body | type) == "array" then .body |= [] else . end) catch $raw
+  - '^https://client\.app\.coc\.10086\.cn/biz-orange/DN/multipleInterfaces/aggregationData/?(?:\?|$) response-jq . as $raw | try (if (type == "object" and (.rspBody | type) == "object") then .rspBody |= (del(.topPullSecond, .notSufficientFundsAdver, .suspensionAdver) | if (.popUpList | type) == "array" then .popUpList |= map(select(if type == "object" then (.isAdvert != 1 and .isAdvert != "1") else true end)) else . end) else . end) catch $raw'

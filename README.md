@@ -51,7 +51,7 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 
 **第一批 2.0.0** 新增 17 个解密主机，含京东三个共享 API。关闭改写开关不会取消解密。更新前请阅读[解密范围、开关及回退说明](CHANGELOG.md)。使用京东私有 TLS 拦截前请确认已在本机启用并信任自己的 MitM 证书。
 
-此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，移动还匹配 getDropsAdverNew 和山东欢迎页。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
+此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，移动对 startInit 和探索页 getAdverList 返回 404，可能影响启动配置，另处理首页广告、弹窗及山东欢迎页。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
 
 ## 应用参数与固定规则
 

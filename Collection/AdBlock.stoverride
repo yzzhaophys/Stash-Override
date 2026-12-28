@@ -485,12 +485,10 @@ http:
   - match: "^https://(?:aweme\\.snssdk\\.com|api5-normal-(?:m|lq)\\.amemv\\.com)/api/ad/"
     status-code: 404
     base64: ''
-  - match: "^https?://(?:client\\.app\\.coc|app)\\.10086\\.cn/biz-orange/DN/explorePage/getAdverList(?:/?(?:\\?|$))"
-    status-code: 200
-    headers:
-      Content-Type: application/json; charset=utf-8
-    text: "{}"
-  - match: "^https?://client\\.app\\.coc\\.10086\\.cn/biz-orange/DN/dropsAdverService/getDropsAdverNew/?(?:\\?|$)"
+  - match: "^https?://(?:client\\.app\\.coc|app)\\.10086\\.cn/biz-orange/DN/(?:explorePage/getAdverList|init/startInit)/?(?:\\?|$)"
+    status-code: 404
+    base64: ''
+  - match: "^https?://client\\.app\\.coc\\.10086\\.cn/biz-orange/DN/(?:dropsAdverService/getDropsAdverNew|homepagePopup/getSortInfo)/?(?:\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -516,7 +514,7 @@ http:
   - match: "^https?://m\\.ctrip\\.com/restapi/soa2/\\d+/scjson/tripAds/?(?:\\?|$)"
     status-code: 200
     base64: ''
-  - match: "^https://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.(?:wireless\\.home\\.welcome|mec\\.popup\\.get)(?:/[0-9]+(?:\\.[0-9]+)*)?(?:/?(?:\\?|$))"
+  - match: "^https?://acs\\.m\\.taobao\\.com/gw/mtop\\.damai\\.(?:wireless\\.home\\.welcome|mec\\.popup\\.get)(?:/|\\?|$)"
     status-code: 200
     headers:
       Content-Type: application/json; charset=utf-8
@@ -669,6 +667,7 @@ http:
   - '^https://api\.live\.bilibili\.com/xlive/app-interface/v2/room/recList(?:/?(?:\?|$)) response-jq def ad: def flag: . == true or . == 1 or . == "1"; (.is_ad | flag) or (.show_ad_icon | flag) or (.ad_transparent_content | if type == "string" then test("[^[:space:]]") elif type == "object" then length > 0 else false end); . as $raw | try (if (.data.list | type) == "array" then .data.list |= map(select((try ad catch false) != true)) else . end) catch $raw'
   - ^https://api\.(?:bilibili\.com|biliapi\.net)/pgc/page/(?:bangumi|cinema/tab)(?:/?(?:\?|$)) response-jq . as $raw | try (if (.result.modules | type) == "array" then .result.modules |= map(if (try (.items | type == "array") catch false) then .items |= map(select((try (.is_ad == true or .is_ad == 1 or .goto == "ad") catch false) != true)) else . end) else . end) catch $raw
   - ^https://ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos(?:/?(?:\?|$)) response-jq . as $raw | try (if (.body | type) == "array" then .body |= [] else . end) catch $raw
+  - ^https://client\.app\.coc\.10086\.cn/biz-orange/DN/multipleInterfaces/aggregationData/?(?:\?|$) response-jq . as $raw | try (if (type == "object" and (.rspBody | type) == "object") then .rspBody |= (del(.topPullSecond, .notSufficientFundsAdver, .suspensionAdver) | if (.popUpList | type) == "array" then .popUpList |= map(select(if type == "object" then (.isAdvert != 1 and .isAdvert != "1") else true end)) else . end) else . end) catch $raw
   - ^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="DISCOVERY_BANNER" or .type=="DISCOVERY_COVER_BANNER") catch false) != true)) else . end) catch $raw
   - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.mec\.aristotle\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_hot} then (if (.data.data.top.keywords | type) == "array" then .data.data.top.keywords |= [] else . end) else . end) catch $raw
   - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and ((.data.banner | type) == "object" or (.data.banner | type) == "array") then del(.data.banner) else . end) catch $raw
