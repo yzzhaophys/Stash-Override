@@ -248,6 +248,7 @@ rules:
 - DOMAIN-REGEX,^.*aweme-saveu.*$,REJECT,pre-matching
 - DOMAIN-REGEX,^([a-z0-9-]+\.)*live-player-log-service\.bytedance\.com$,REJECT,pre-matching
 - DOMAIN,dig.zjurl.cn,REJECT
+- AND,((NOT,((DOMAIN-REGEX,.))),(NETWORK,TCP),(IP-CIDR6,2408:4001:f10::329/128,no-resolve),(DST-PORT,443)),REJECT
 - AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track
 - AND,((IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
 - AND,((IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT

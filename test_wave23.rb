@@ -179,3 +179,9 @@ puts 'Amap startup init and Damai user-page rewrites passed'
   raise 'Zhihu www banner MitM missing' unless http.fetch('mitm').include?('www.zhihu.com')
 end
 puts 'Zhihu mobile banner mock scope passed'
+
+damai_ip_rule = 'AND,((NOT,((DOMAIN-REGEX,.))),(NETWORK,TCP),(IP-CIDR6,2408:4001:f10::329/128,no-resolve),(DST-PORT,443)),REJECT'
+[damai, damai_bundle].each do |document|
+  raise 'Damai IPv6 TCP 443 filter missing or duplicated' unless document.fetch('rules').count(damai_ip_rule) == 1
+end
+puts 'Damai exact unnamed IPv6 TCP 443 filter passed'

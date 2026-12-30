@@ -6,7 +6,7 @@ homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Damai.stoverride'
 category: '去广告'
 date: '2026-12-30'
-version: '2.3.0'
+version: '2.3.1'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -24,7 +24,9 @@ arguments:
     type: switch
     title: 过滤搜索热词
     default: true
+# Device A/B test · one unnamed IPv6 destination on TCP 443
 rules:
+- AND,((NOT,((DOMAIN-REGEX,.))),(NETWORK,TCP),(IP-CIDR6,2408:4001:f10::329/128,no-resolve),(DST-PORT,443)),REJECT
 - AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track
 http:
   force-http-engine:
