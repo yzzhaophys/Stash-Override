@@ -69,7 +69,6 @@
     "AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track"
   ],
   "Damai": [
-    "AND,((NOT,((DOMAIN-REGEX,.))),(NETWORK,TCP),(IP-CIDR6,2408:4001:f10::329/128,no-resolve),(DST-PORT,443)),REJECT",
     "AND,((URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track"
   ]
 }
