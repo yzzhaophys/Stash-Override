@@ -162,3 +162,20 @@ damai_docs.each do |doc|
   end
 end
 puts 'Amap startup init and Damai user-page rewrites passed'
+
+# The www banner mock must leave neighboring APIs and other hosts untouched.
+[default_http('Override/Zhihu.stoverride'), bundle].each do |http|
+  matching = lambda do |url|
+    http.fetch('mock').select { |row| Regexp.new(row.fetch('match')).match?(url) }
+  end
+  url = 'https://www.zhihu.com/commercial_api/banners_v3/mobile_banner'
+  [url, url + '/?foo=bar'].each do |candidate|
+    hits = matching.call(candidate)
+    raise candidate unless hits.size == 1 && hits.first.values_at('status-code', 'base64') == [200, '']
+  end
+  [url + '_extra', url + '/details', url.sub('www.', 'm.')].each do |candidate|
+    raise candidate unless matching.call(candidate).empty?
+  end
+  raise 'Zhihu www banner MitM missing' unless http.fetch('mitm').include?('www.zhihu.com')
+end
+puts 'Zhihu mobile banner mock scope passed'

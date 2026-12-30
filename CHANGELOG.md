@@ -1,5 +1,16 @@
 # 更新记录
 
+## 2026-12-30 · fmz200 对照补漏
+
+对照奶思维护的 [fmz200 Stash 快照 d9154b4](https://github.com/fmz200/wool_scripts/tree/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash)，采用四条精确广告域名和一条广告接口：
+
+- 高德 2.2.1 增加 `optimus-ads.amap.com.w.alikunlun.com`，补原广告主机之外的 CDN 别名。
+- 美团 2.1.1 增加 `mads.meituan.com` 与 `ad.e.waimai.sankuai.com`，限定到这两个广告主机。
+- 微博 2.1.1 增加 `adimg.vue.weibo.com`，补已有 `adimg.uve.weibo.com` 之外的广告图片主机。
+- 知乎 2.0.1 在已配置的 `www.zhihu.com` 上对 `/commercial_api/banners_v3/mobile_banner` 返回空响应。相邻路径和其他主机通过排除测试。
+
+单份与 AdBlock 同步。解密主机、脚本及参数范围未变。ByteDance 继续使用独立专项基线，中国联通保持下架。静态测试通过，尚无设备端效果记录。[fmz200 许可](upstream/fmz200/LICENSE)。
+
 ## 2026-12-30 · 下架中国联通复写
 
 移除中国联通 1.1.0 单份和安装入口，AdBlock 合集从 23 份减为 22 份。移除的两条联通广告域名仍在 [秋风规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/0e8b7f9f48530eebd0f7e5883a76475deb468310/Filters/AWAvenue-Ads-Rule-Clash.yaml) 中。设备实际命中取决于当前规则配置。合集用户可更新原地址，单份用户需在 Stash 停用并移除旧复写。需要回退时可下载 [1.1.0 历史文件](https://github.com/yzzhaophys/Stash-Override/blob/04b0d6e8c730c49bd40680c40fb8fb7efa705b80/Override/ChinaUnicom.stoverride)。其他单份规则和系统复写维持原版本。已通过合集构建和静态测试。
