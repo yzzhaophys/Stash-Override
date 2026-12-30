@@ -4,7 +4,7 @@
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
-desc: 24 份去广告复写，涉及 83 个 HTTPS 解密主机。勿与单份重复启用。
+desc: 23 份去广告复写，涉及 82 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
 arguments-version: 1
@@ -375,7 +375,6 @@ http:
   - info.amap.com
   - render.amap.com
   - ai.amap.com
-  - s3gw.cmbimg.com
   - app.bilibili.com
   - app.biliapi.net
   - app.biliapi.com
@@ -469,9 +468,6 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
-  - match: "^https://s3gw\\.cmbimg\\.com/mbappinitads/"
-    status-code: 404
-    base64: ''
   - match: "^https://api\\.(?:bilibili\\.com|biliapi\\.net)/x/vip/ads/materials(?:/?(?:\\?|$))"
     status-code: 200
     headers:

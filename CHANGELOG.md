@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-30 · 移除银行复写
+
+下架 Bank 单份及安装入口，合集删除 s3gw.cmbimg.com 解密和 mbappinitads 路径改写。已安装单份的设备请手动停用并移除，合集用户更新后重载。
+
 ## 2026-12-30 · HTTPDNS 1.1.0
 
 新增独立系统复写，合并 [your98k](https://github.com/your98k/Rule-Hub/blob/614af83e96a90a0cc722880ef4d6272475b42e64/Stash/HTTPDNSGuard.stoverride) 和 [fmz200](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/blockHTTPDNS.stoverride) 的过滤规则。[fmz200 许可](upstream/fmz200/LICENSE)。

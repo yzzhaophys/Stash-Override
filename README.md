@@ -2,7 +2,7 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 24 份复写，启用后涉及 83 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 23 份复写，启用后涉及 82 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
@@ -26,7 +26,6 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 | 复写 | Stash | 远程地址 |
 |---|---|---|
 | [高德地图](Override/Amap.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) |
-| [银行开屏测试版](Override/Bank.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bank.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bank.stoverride) |
 | [哔哩哔哩](Override/Bilibili.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) |
 | [中国移动](Override/ChinaMobile.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) |
 | [中国联通](Override/ChinaUnicom.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaUnicom.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaUnicom.stoverride) |
@@ -58,7 +57,7 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 
 ## 应用参数与固定规则
 
-24 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与个人页横幅，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
+23 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与个人页横幅，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
 
 专属 HTTPDNS、QUIC、IP、TLS、AMDC、Shark 和特殊端口按上游固定规则执行。京东 HTTPDNS 提前执行 REJECT-NO-DROP，小红书提前执行 REJECT，美团执行普通 REJECT。原来关闭这些选项的设备升级后也会执行固定规则，异常时可停用相关单份或回退旧版本。
 
