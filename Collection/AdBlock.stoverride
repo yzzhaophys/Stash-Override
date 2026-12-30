@@ -37,8 +37,8 @@ arguments:
       label: 关闭
   damai_filter_mine_banner:
     type: switch
-    title: Damai · 过滤我的页顶部推广横幅
-    description: 可能隐藏活动入口，保留会员权益和订单。
+    title: Damai · 过滤我的页推广
+    description: 移除顶部横幅、会员推广列表和底部推广卡片，可能隐藏活动入口。
     default: true
   damai_filter_hot:
     type: switch
@@ -469,6 +469,11 @@ http:
     headers:
       Content-Type: application/json; charset=utf-8
     text: "{}"
+  - match: "^https://m5\\.amap\\.com/ws/shield/dsp/app/startup/init\\?(?:[^#]*)$"
+    status-code: 200
+    headers:
+      Content-Type: application/json; charset=utf-8
+    text: "{}"
   - match: "^https://api\\.(?:bilibili\\.com|biliapi\\.net)/x/vip/ads/materials(?:/?(?:\\?|$))"
     status-code: 200
     headers:
@@ -667,7 +672,8 @@ http:
   - ^https://client\.app\.coc\.10086\.cn/biz-orange/DN/multipleInterfaces/aggregationData/?(?:\?|$) response-jq . as $raw | try (if (type == "object" and (.rspBody | type) == "object") then .rspBody |= (del(.topPullSecond, .notSufficientFundsAdver, .suspensionAdver) | if (.popUpList | type) == "array" then .popUpList |= map(select(if type == "object" then (.isAdvert != 1 and .isAdvert != "1") else true end)) else . end) else . end) catch $raw
   - ^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list(?:/?(?:\?|$)) response-jq . as $raw | try (if (.data | type) == "array" then .data |= map(select((try (.type=="DISCOVERY_BANNER" or .type=="DISCOVERY_COVER_BANNER") catch false) != true)) else . end) catch $raw
   - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.mec\.aristotle\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_hot} then (if (.data.data.top.keywords | type) == "array" then .data.data.top.keywords |= [] else . end) else . end) catch $raw
-  - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and ((.data.banner | type) == "object" or (.data.banner | type) == "array") then del(.data.banner) else . end) catch $raw
+  - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.user\.my\.content\.get(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and (.data | type) == "object" then .data |= (del(.banner) | if (.performFilmVip | type) == "object" then .performFilmVip |= del(.userProfitList) else . end) else . end) catch $raw
+  - ^https://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.mypage\.feed(?:/[0-9]+(?:\.[0-9]+)*)?(?:/?(?:\?|$)) response-jq . as $raw | try (if ${args.damai_filter_mine_banner} and (.data | type) == "object" then .data |= del(.feedCard) else . end) catch $raw
   - ^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end
   - ^https://res\.xiaojukeji\.com/resapi/activity/mget(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end
   - ^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me(?:/?(?:\?|$)) response-jq if (type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(if type == "object" then .title != "天天领福利" else true end)) else . end

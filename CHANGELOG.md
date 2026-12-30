@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2026-12-30 · 大麦 2.3.0、高德 2.2.0
+
+大麦对照 [Rule-Hub DaMai 2.0.0](https://github.com/your98k/Rule-Hub/blob/614af83e96a90a0cc722880ef4d6272475b42e64/Stash/DaMai.stoverride)，在既有「我的页推广」开关下增加会员推广列表与底部推广卡片清理。开屏响应和 2.2.0 精确 AMDC 规则保持不变。高德对照 [fmz200 AutoNavi](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/split/partG/AutoNavi.stoverride)，仅在已有 m5.amap.com 解密主机上，对 startup/init 精确路径返回空对象。没有新增解密主机或网络规则。
+
+已通过本地正则边界、响应 jq 结构、开关开闭、单份与合集构建测试。尚未实机验证。大麦我的页卡片和高德启动接口若影响活动入口、首页或启动，请暂时关闭对应复写并反馈命中记录。
+
 ## 2026-12-30 · 大麦 2.2.0
 
 对照 [fmz200 wool_scripts](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/split/partD/Damai.stoverride) 增加精确 AMDC 规则。仅匹配明文 amdc.m.taobao.com:80/amdc/mobileDispatch 的 appkey=23782110，新增 1 个 HTTP 引擎目标。不扩大 HTTPS 解密，不影响不同 appkey。独立 HTTPDNS 复写另有 AMDC 主机拒绝，实际命中与否需要设备日志确认。本次其他应用不变。未实机验证。

@@ -110,3 +110,55 @@ expected='AND,((URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDis
  ].each{|url|raise url if pattern.match?(url)}
 end
 puts 'Damai: exact cleartext AMDC appkey and port scope passed'
+
+# Amap's exact startup-init API uses the upstream reject-dict behavior.
+[default_http('Override/Amap.stoverride'),bundle].each do |h|
+  url='https://m5.amap.com/ws/shield/dsp/app/startup/init?app=ios&v=1'
+  hits=h.fetch('mock').select{|row|Regexp.new(row.fetch('match')).match?(url)}
+  raise 'Amap startup init mock' unless hits.size==1 && hits.first['status-code']==200 && JSON.parse(hits.first['text'])=={}
+  raise 'Amap startup init MitM' unless h.fetch('mitm').include?('m5.amap.com')
+  %w[
+    https://m5.amap.com/ws/shield/dsp/app/startup/init
+    https://m5.amap.com/ws/shield/dsp/app/startup/initExtra?app=ios
+  ].each{|candidate|raise candidate unless h['mock'].none?{|row|Regexp.new(row.fetch('match')).match?(candidate)}}
+end
+
+# Damai's existing page switch now covers its banner, upsell list, and feed card.
+damai_docs=[YAML.safe_load(File.read('Override/Damai.stoverride')),YAML.safe_load(File.read('Collection/AdBlock.stoverride'))]
+damai_docs.each do |doc|
+  arg=doc['name']=='Damai' ? 'filter_mine_banner' : 'damai_filter_mine_banner'
+  body_rows=doc.fetch('http').fetch('body-rewrite')
+  user_row=body_rows.select{|row|row.include?('user') && row.include?('content')}
+  feed_row=body_rows.select{|row|row.include?('mypage')}
+  raise 'Damai user page rewrite count' unless user_row.size==1 && feed_row.size==1
+  {
+    user_row.first => [
+      ['acs.m.taobao.com/gw/mtop.damai.wireless.user.my.content.get/1.0/?x=1', 'acs.m.taobao.com/gw/mtop.damai.wireless.user.my.content.getExtra/1.0/?x=1'],
+      {'data'=>{'banner'=>{'id'=>'banner'},'performFilmVip'=>{'userProfitList'=>[1,2],'keep'=>'member'},'keep'=>'value'}},
+      {'data'=>{'performFilmVip'=>{'keep'=>'member'},'keep'=>'value'}}
+    ],
+    feed_row.first => [
+      ['acs.m.taobao.com/gw/mtop.damai.wireless.mypage.feed/1.0/?x=1', 'acs.m.taobao.com/gw/mtop.damai.wireless.mypage.feedExtra/1.0/?x=1'],
+      {'data'=>{'feedCard'=>[{'id'=>'promotion'}],'keep'=>'value'}},
+      {'data'=>{'keep'=>'value'}}
+    ]
+  }.each do |row,(paths,source,filtered)|
+    expression=row.split(' response-jq ',2).last
+    token='$'+'{args.'+arg+'}'
+    enabled=expression.gsub(token,'true')
+    disabled=expression.gsub(token,'false')
+    url='https://'+paths.first
+    pattern=row.split(' response-jq ',2).first
+    raise url unless Regexp.new(pattern).match?(url)
+    raise paths.last if Regexp.new(pattern).match?('https://'+paths.last)
+    opaque={'data'=>'opaque'}
+    [enabled,disabled].each do |filter|
+      output,err,status=Open3.capture3('jq','-c',filter,stdin_data:[source,opaque].map(&:to_json).join("\n"))
+      raise err unless status.success?
+      got=output.lines.map{|line|JSON.parse(line)}
+      expected=filter==enabled ? [filtered,opaque] : [source,opaque]
+      raise 'Damai response filter result' unless got==expected
+    end
+  end
+end
+puts 'Amap startup init and Damai user-page rewrites passed'
