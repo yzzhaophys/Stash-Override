@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2026-12-30 · HTTPDNS 1.1.0
+
+新增独立系统复写，合并 [your98k](https://github.com/your98k/Rule-Hub/blob/614af83e96a90a0cc722880ef4d6272475b42e64/Stash/HTTPDNSGuard.stoverride) 和 [fmz200](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/blockHTTPDNS.stoverride) 的过滤规则。[fmz200 许可](upstream/fmz200/LICENSE)。
+
+- 去重并排除 118.89.204.198/23，保留 137 条网络规则。无提前匹配、脚本或 MitM。保留两个关键词、203.107.1.0/24 和微信 DNS 等规则，可能影响共享服务。
+- 40 条明文 URL 拒绝规则包括虎牙、微博和 IP 查询路径，限制 HTTP 引擎至 39 个主机端口。排除重复、登录、上报、邮箱配置、消息调度、无效地址和宽泛路径。未启用 HTTPS 版本。
+- 通过离线校验，尚未实机验证。异常时停用 HTTPDNS 并重载。原有应用规则与主配置仍可拒绝同类连接。
+
 ## 2026-12-28 · 大麦、中国移动 2.1.0
 
 对照 [Rule-Hub 614af83](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64/Stash)。仅调整这两份复写及其合集内容，未新增解密主机或参数。
