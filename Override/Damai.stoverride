@@ -1,12 +1,12 @@
 name: 'Damai'
-desc: '大麦｜开屏与营销弹窗，搜索热词和我的页横幅可选。需 MitM。'
+desc: '大麦｜开屏、AMDC 广告调度和营销弹窗。需 MitM。'
 author: 'yzzhao'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Damai.png'
 homepage: 'https://github.com/yzzhaophys/Stash-Override'
 openUrl: 'https://github.com/yzzhaophys/Stash-Override/blob/main/Override/Damai.stoverride'
 category: '去广告'
 date: '2026-12-28'
-version: '2.1.0'
+version: '2.2.0'
 
 # Original Author: your98k
 # Maintainer: yzzhao
@@ -22,7 +22,11 @@ arguments:
     type: switch
     title: 过滤搜索热词
     default: true
+rules:
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track
 http:
+  force-http-engine:
+  - amdc.m.taobao.com:80
   mitm:
   - acs.m.taobao.com
   mock:

@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-30 · 大麦 2.2.0
+
+对照 [fmz200 wool_scripts](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/split/partD/Damai.stoverride) 增加精确 AMDC 规则。仅匹配明文 amdc.m.taobao.com:80/amdc/mobileDispatch 的 appkey=23782110，新增 1 个 HTTP 引擎目标。不扩大 HTTPS 解密，不影响不同 appkey。独立 HTTPDNS 复写另有 AMDC 主机拒绝，实际命中与否需要设备日志确认。本次其他应用不变。未实机验证。
+
 ## 2026-12-30 · 移除银行复写
 
 下架 Bank 单份及安装入口，合集删除 s3gw.cmbimg.com 解密和 mbappinitads 路径改写。已安装单份的设备请手动停用并移除，合集用户更新后重载。

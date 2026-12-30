@@ -88,3 +88,25 @@ puts 'Waves 2 and 3: mocks, jq and dedicated filters passed'
  end
 end
 puts 'Damai and ChinaMobile: splash status, payload, exclusions and aggregation checks passed'
+
+# Damai's upstream AMDC filter is limited to its exact appkey and cleartext endpoint.
+damai=YAML.safe_load(File.read('Override/Damai.stoverride'))
+damai_bundle=YAML.safe_load(File.read('Collection/AdBlock.stoverride'))
+expected='AND,((URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track'
+[damai,damai_bundle].each do |doc|
+ raise 'Damai AMDC rule missing or duplicated' unless doc['rules'].count(expected)==1
+ raise 'Damai AMDC engine scope' unless doc['http']['force-http-engine']==['amdc.m.taobao.com:80']
+ pattern=Regexp.new(expected.split('URL-REGEX,',2)[1].split(')),REJECT',2)[0])
+ %w[
+  http://amdc.m.taobao.com/amdc/mobileDispatch?appkey=23782110
+  http://amdc.m.taobao.com:80/amdc/mobileDispatch?foo=1&appkey=23782110&v=2
+ ].each{|url|raise url unless pattern.match?(url)}
+ %w[
+  http://amdc.m.taobao.com/amdc/mobileDispatch?appkey=23782111
+  http://amdc.m.taobao.com/amdc/mobileDispatch?foo=1
+  http://amdc.m.taobao.com/amdc/mobileDispatchExtra?appkey=23782110
+  http://amdc.m.taobao.com:81/amdc/mobileDispatch?appkey=23782110
+  https://amdc.m.taobao.com/amdc/mobileDispatch?appkey=23782110
+ ].each{|url|raise url if pattern.match?(url)}
+end
+puts 'Damai: exact cleartext AMDC appkey and port scope passed'

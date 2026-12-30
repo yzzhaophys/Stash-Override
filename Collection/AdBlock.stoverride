@@ -249,6 +249,7 @@ rules:
 - DOMAIN,dig.zjurl.cn,REJECT
 - DOMAIN,m1.ad.10010.com,REJECT,pre-matching
 - DOMAIN,smartad.10010.com,REJECT,pre-matching
+- AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track
 - AND,((IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
 - AND,((IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
 - AND,((IP-ASN,63646,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
