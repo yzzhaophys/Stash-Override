@@ -2,11 +2,13 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 23 份复写，启用后涉及 82 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 22 份复写，启用后涉及 82 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
 | [去广告合集](Collection/AdBlock.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) |
+
+中国联通单份已下架。使用合集时更新原 AdBlock 地址。曾单独安装中国联通的设备，请在 Stash 停用并移除旧复写。
 
 ## System 系统复写
 
@@ -28,7 +30,6 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 | [高德地图](Override/Amap.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) |
 | [哔哩哔哩](Override/Bilibili.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) |
 | [中国移动](Override/ChinaMobile.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) |
-| [中国联通](Override/ChinaUnicom.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaUnicom.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaUnicom.stoverride) |
 | [小宇宙](Override/CosmosFM.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/CosmosFM.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/CosmosFM.stoverride) |
 | [携程旅行](Override/Ctrip.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Ctrip.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Ctrip.stoverride) |
 | [大麦](Override/Damai.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Damai.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Damai.stoverride) |
@@ -57,7 +58,7 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 
 ## 应用参数与固定规则
 
-23 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与个人页横幅，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
+22 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与「我的页推广」过滤，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
 
 专属 HTTPDNS、QUIC、IP、TLS、AMDC、Shark 和特殊端口按上游固定规则执行。京东 HTTPDNS 提前执行 REJECT-NO-DROP，小红书提前执行 REJECT，美团执行普通 REJECT。原来关闭这些选项的设备升级后也会执行固定规则，异常时可停用相关单份或回退旧版本。
 
@@ -93,8 +94,8 @@ ByteDance 2.1.0 合并了 [nethao 的 38 条上游规则](https://github.com/net
 
 ## 维护
 
-编辑 Override 下的独立文件后运行 ruby build.rb 生成合集，或推送到 main 后由 Actions 自动构建。构建不直接拉取上游。合并上游前检查敏感接口、解密清单和脚本。发布前在设备上验证正常业务。
+编辑 Override 下的独立文件后运行 ruby build.rb 生成合集，或推送到 main 后由 Actions 自动构建。构建不直接拉取上游。合并上游前检查敏感接口、解密清单和脚本。发布说明分别记录静态验证和设备验证，启动与业务入口改写优先做实机对照。
 
-上游为 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64)，私人维护者 yzzhao。ByteDance 图标来自 [LobeHub](https://github.com/lobehub/lobe-icons)，其他图标来自 [luestr/IconResource](https://github.com/luestr/IconResource)。保留各文件来源信息，仅供学习研究与个人自用，请勿商用。
+普通应用按来源链审查，通过 [fmz200 Stash](https://github.com/fmz200/wool_scripts/tree/main/Stash) 和 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub/tree/614af83e96a90a0cc722880ef4d6272475b42e64) 对照。ByteDance 以 nethao 为专项规则来源。私人维护者 yzzhao。ByteDance 图标来自 [LobeHub](https://github.com/lobehub/lobe-icons)，其他图标来自 [luestr/IconResource](https://github.com/luestr/IconResource)。保留各文件来源信息，仅供学习研究与个人自用，请勿商用。
 
 上游快照及 MIT 许可见 [upstream/nethao](upstream/nethao)。更新时核对 network_rules.rb 的分组和选项，运行 ruby build.rb 验证单份与合集。

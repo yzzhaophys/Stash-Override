@@ -4,7 +4,7 @@
 name: AdBlock
 homepage: https://github.com/yzzhaophys/Stash-Override
 openUrl: https://github.com/yzzhaophys/Stash-Override/blob/main/Collection/AdBlock.stoverride
-desc: 23 份去广告复写，涉及 82 个 HTTPS 解密主机。勿与单份重复启用。
+desc: 22 份去广告复写，涉及 82 个 HTTPS 解密主机。勿与单份重复启用。
 author: yzzhao
 category: 去广告
 arguments-version: 1
@@ -247,8 +247,6 @@ rules:
 - DOMAIN-REGEX,^.*aweme-saveu.*$,REJECT,pre-matching
 - DOMAIN-REGEX,^([a-z0-9-]+\.)*live-player-log-service\.bytedance\.com$,REJECT,pre-matching
 - DOMAIN,dig.zjurl.cn,REJECT
-- DOMAIN,m1.ad.10010.com,REJECT,pre-matching
-- DOMAIN,smartad.10010.com,REJECT,pre-matching
 - AND,((URL-REGEX,^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track
 - AND,((IP-ASN,45090,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT
 - AND,((IP-ASN,55990,no-resolve),(NETWORK,TCP),(DST-PORT,25641)),REJECT

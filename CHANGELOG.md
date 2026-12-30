@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-30 · 下架中国联通复写
+
+移除中国联通 1.1.0 单份和安装入口，AdBlock 合集从 23 份减为 22 份。移除的两条联通广告域名仍在 [秋风规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/0e8b7f9f48530eebd0f7e5883a76475deb468310/Filters/AWAvenue-Ads-Rule-Clash.yaml) 中。设备实际命中取决于当前规则配置。合集用户可更新原地址，单份用户需在 Stash 停用并移除旧复写。需要回退时可下载 [1.1.0 历史文件](https://github.com/yzzhaophys/Stash-Override/blob/04b0d6e8c730c49bd40680c40fb8fb7efa705b80/Override/ChinaUnicom.stoverride)。其他单份规则和系统复写维持原版本。已通过合集构建和静态测试。
+
 ## 2026-12-30 · 大麦 2.3.0、高德 2.2.0
 
 大麦对照 [Rule-Hub DaMai 2.0.0](https://github.com/your98k/Rule-Hub/blob/614af83e96a90a0cc722880ef4d6272475b42e64/Stash/DaMai.stoverride)，在既有「我的页推广」开关下增加会员推广列表与底部推广卡片清理。开屏响应和 2.2.0 精确 AMDC 规则保持不变。高德对照 [fmz200 AutoNavi](https://github.com/fmz200/wool_scripts/blob/d9154b4564681bb5de175adf5b9b87dcb18362fe/Stash/override/split/partG/AutoNavi.stoverride)，仅在已有 m5.amap.com 解密主机上，对 startup/init 精确路径返回空对象。没有新增解密主机或网络规则。
