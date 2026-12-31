@@ -4,7 +4,6 @@ bundle=YAML.safe_load(File.read('Collection/AdBlock.stoverride'))
 expected={
  'Bilibili'=>{'filter_hot'=>true},
  'ByteDance'=>{'ad_policy'=>'REJECT,pre-matching','game_filter'=>'^'},
- 'Damai'=>{'filter_hot'=>true,'filter_mine_banner'=>true},
  'JD'=>{'image_filter'=>'^','splash_clean'=>true},
  'RedNote'=>{'domain_policy'=>'REJECT'}
 }

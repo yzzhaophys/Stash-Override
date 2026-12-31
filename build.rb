@@ -69,7 +69,7 @@ files.each do |path|
   end
   a.fetch('http',{}).each do |k,v|
     if k=='force-http-engine'
-      raise k unless %w[Amap Damai Goofish Taobao].include?(name) && v==['amdc.m.taobao.com:80']
+      raise k unless %w[Amap Goofish Taobao].include?(name) && v==['amdc.m.taobao.com:80']
     else
       raise k unless %w[mitm script mock body-rewrite].include?(k) && Array===v
     end

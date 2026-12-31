@@ -54,10 +54,6 @@ def splash_checks
     root="api.#{domain}.com/api/"
     test.call('Pinduoduo',{root+'cappuccino/splash?foo=1'=>{},root+'cappuccino/splash'=>{},root+'cappuccino/splash_detail'=>nil,root+'order/list'=>nil,root+'payment'=>nil})
   end
-  %w[app client.app.coc].each do |host|
-    root="#{host}.10086.cn/biz-orange/DN/"
-    test.call('ChinaMobile',{root+'explorePage/getAdverList?x=1'=>:reject,root+'init/startInit'=>:reject,root+'init/startInitExtra'=>nil,root+'init/getNavigation'=>nil,root+'explorePage/getAdverListMore'=>nil})
-  end
   test.call('JD',{'m.360buyimg.com/mobilecms/s1125x2436_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1242x2688_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1080x1920_jfs/a.jpg'=>:gif,'m.360buyimg.com/mobilecms/s1080x1080_jfs/a.jpg'=>nil,'m.360buyimg.com/product/s1080x1920_jfs/a.jpg'=>nil,'storage.360buyimg.com/material-video/video/a.mp4'=>:reject,'storage.360buyimg.com/appcartsoa/client/cart_egg_entry.json'=>nil})
   test.call('Taobao',{'heic.alicdn.com/imgextra/i1/abc-12-tps-1080-2400.jpg_1080x2400q90.jpg_.heic'=>:gif,'heic.alicdn.com/imgextra/i1/abc-1-tps-1080-1080.jpg_1080x1080q90.jpg_.heic'=>nil,'gw.alicdn.com/imgextra/i1/foo_!!1-2-tps-720-1280.jpg_720x1280.webp'=>:gif})
   local=default_http('Override/RedNote.stoverride')

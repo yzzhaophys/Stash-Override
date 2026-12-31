@@ -67,8 +67,5 @@
     "AND,((DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track",
     "AND,((DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track",
     "AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track"
-  ],
-  "Damai": [
-    "AND,((URL-REGEX,^http://amdc\\.m\\.taobao\\.com(?::80)?/amdc/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110(?:&|$))),REJECT,no-track"
   ]
 }

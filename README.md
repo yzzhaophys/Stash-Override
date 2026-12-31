@@ -2,13 +2,13 @@
 
 在 iPhone 上用 Safari 点「一键安装」。如未唤起 Stash，长按「复制地址」复制链接，在 Stash 中添加远程复写。已用相同远程地址安装的复写只需更新。
 
-合集与单份二选一。合集包括 22 份复写，启用后涉及 82 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
+合集与单份二选一。合集包括 20 份复写，启用后涉及 77 个 HTTPS 解密主机，覆盖同主机的其他请求。只需部分应用时优先选单份。原有应用参数独立命名，切换到合集后请重新检查参数。合集尚未经过全量实机验证。
 
 | 复写 | Stash | 远程地址 |
 |---|---|---|
 | [去广告合集](Collection/AdBlock.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Collection/AdBlock.stoverride) |
 
-中国联通单份已下架。使用合集时更新原 AdBlock 地址。曾单独安装中国联通的设备，请在 Stash 停用并移除旧复写。
+大麦、中国移动和中国联通单份已下架。使用合集时更新原 AdBlock 地址。曾单独安装这些复写的设备，请在 Stash 停用并移除旧复写。
 
 ## System 系统复写
 
@@ -29,10 +29,8 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 |---|---|---|
 | [高德地图](Override/Amap.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Amap.stoverride) |
 | [哔哩哔哩](Override/Bilibili.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Bilibili.stoverride) |
-| [中国移动](Override/ChinaMobile.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ChinaMobile.stoverride) |
 | [小宇宙](Override/CosmosFM.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/CosmosFM.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/CosmosFM.stoverride) |
 | [携程旅行](Override/Ctrip.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Ctrip.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Ctrip.stoverride) |
-| [大麦](Override/Damai.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Damai.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Damai.stoverride) |
 | [滴滴出行](Override/DiDi.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/DiDi.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/DiDi.stoverride) |
 | [ByteDance · 抖音、番茄小说和红果短剧](Override/ByteDance.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ByteDance.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/ByteDance.stoverride) |
 | [粉笔](Override/Fenbi.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Fenbi.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/Override/Fenbi.stoverride) |
@@ -54,11 +52,11 @@ General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UD
 
 **第一批 2.0.0** 新增 17 个解密主机，含京东三个共享 API。关闭改写开关不会取消解密。更新前请阅读[解密范围、开关及回退说明](CHANGELOG.md)。使用京东私有 TLS 拦截前请确认已在本机启用并信任自己的 MitM 证书。
 
-此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，中国移动使用 client.app.coc.10086.cn，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash，移动对 startInit 和探索页 getAdverList 返回 404，可能影响启动配置，另处理首页广告、弹窗及山东欢迎页。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
+此前版本启用的素材与 API 主机仍然保留。拼多多使用 api.pinduoduo.com、api.yangkeduo.com，京东使用 storage.360buyimg.com。解密范围包括这些主机的其他 HTTPS 请求。拼多多只模拟 cappuccino/splash。京东按目录与尺寸识别图片，按 material-video/video/ 目录拒绝视频，共用该目录的正常素材也可能受影响。
 
 ## 应用参数与固定规则
 
-22 份复写共保留 13 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，大麦保留热词与「我的页推广」过滤，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
+20 份复写共保留 11 个参数。京东保留开屏配置与素材过滤，哔哩哔哩保留热搜，ByteDance 保留广告策略和小游戏过滤。淘宝、美柚、拼多多、网易云音乐、QQ 音乐和小红书各保留一项域名策略。
 
 专属 HTTPDNS、QUIC、IP、TLS、AMDC、Shark 和特殊端口按上游固定规则执行。京东 HTTPDNS 提前执行 REJECT-NO-DROP，小红书提前执行 REJECT，美团执行普通 REJECT。原来关闭这些选项的设备升级后也会执行固定规则，异常时可停用相关单份或回退旧版本。
 
