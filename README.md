@@ -15,9 +15,8 @@
 | 复写 | Stash | 远程地址 |
 |---|---|---|
 | [General · STUN、QUIC 与 UDP 443](System/General.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/General.stoverride) |
-| [HTTPDNS · 双源拦截](System/HTTPDNS.stoverride) | [一键安装](https://link.stash.ws/install-override/raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/HTTPDNS.stoverride) | [复制地址](https://raw.githubusercontent.com/yzzhaophys/Stash-Override/main/System/HTTPDNS.stoverride) |
 
-HTTPDNS 1.1.0 为可选系统复写，独立于 General 和去广告合集。137 条网络规则使用 REJECT，40 条明文 HTTP 路径改写只针对指定主机及端口，无 HTTPS 解密。包含微信、支付宝 AMDC 和共享 IP，可能影响启动或连接。建议让应用专项规则先匹配，随后执行本复写，再由主配置兜底。
+独立 HTTPDNS 复写已下架。已安装的用户请在 Stash 停用并移除该条目。
 
 General 2.1.2 固定使用 REJECT，拒绝 STUN、可识别的 QUIC 和所有 UDP 443 流量。UDP 443 使用原生端口规则，包含非 QUIC 流量。TCP 443 不受端口规则影响。请放在应用复写下方。
 
